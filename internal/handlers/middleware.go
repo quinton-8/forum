@@ -10,8 +10,8 @@ import (
 //it redirects unauthenticated users to the login page
 func AuthRequired(next http.HandlerFunc) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		user := r.Context().Value(models.UserContextKey)
-		if user == nil {
+		user, ok := r.Context().Value(models.UserContextKey)
+		if !ok || user == nil {
 			http.Redirect(w, r, "/login", http.StatusSeeOther)
 			return 
 		}
