@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Signup</title>
+    <style>
+        body {
+            /* Matches the pale beige background */
+            background-color: #f6eedf; 
+            font-family: Arial, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            margin: 0;
+            color: #333;
+        }
+
+        .main-header {
+            font-size: 28px;
+            font-weight: bold;
+            margin-bottom: 15px;
+            color: #333;
+        }
+
+        .card {
+            background-color: #ffffff;
+            width: 360px;
+            padding: 30px 40px;
+            /* Rounds only the top corners */
+            border-radius: 40px 40px 0 0; 
+            box-sizing: border-box;
+        }
+
+        .card-header {
+            text-align: center;
+            font-size: 20px;
+            font-weight: bold;
+            margin-bottom: 30px;
+            color: #333;
+        }
+
+        .input-group {
+            margin-bottom: 15px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .input-group label {
+            font-size: 12px;
+            margin-bottom: 5px;
+            color: #555;
+        }
+
+        .input-group input {
+            background-color: #f6eedf;
+            border: none;
+            height: 35px;
+            padding: 0 10px;
+            font-size: 14px;
+            outline: none;
+        }
+
+        .submit-container {
+            display: flex;
+            justify-content: center;
+            margin-top: 30px;
+            margin-bottom: 25px;
+        }
+
+        .btn-submit {
+            background-color: #f6eedf;
+            border: none;
+            padding: 12px 35px;
+            font-size: 12px;
+            cursor: pointer;
+            color: #333;
+        }
+
+        .footer-actions {
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+        }
+
+        .btn-footer {
+            background-color: #f6eedf;
+            border: none;
+            padding: 12px;
+            font-size: 11px;
+            cursor: pointer;
+            flex: 1;
+            color: #333;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            line-height: 1.4;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="main-header">Signup</div>
+
+    <div class="card">
+        <div class="card-header">forum</div>
+
+        <div class="input-group">
+            <label>First Name</label>
+            <input type="text">
+        </div>
+
+        <div class="input-group">
+            <label>Last Name</label>
+            <input type="text">
+        </div>
+
+        <div class="input-group">
+            <label>Middle Name</label>
+            <input type="text">
+        </div>
+
+        <div class="input-group">
+            <label>Email Address</label>
+            <input type="email">
+        </div>
+
+        <div class="input-group">
+            <label>Password</label>
+            <input type="password">
+        </div>
+
+        <div class="input-group">
+            <label>Confirm Password</label>
+            <input type="password">
+        </div>
+
+        <div class="submit-container">
+            <button class="btn-submit">SUBMIT</button>
+        </div>
+
+        <div class="footer-actions">
+            <button class="btn-footer">Sign in With Google</button>
+            <button class="btn-footer">Already have an<br>account</button>
+        </div>
+    </div>
+
+</body>
+</html>
