@@ -7,11 +7,17 @@ type ContextKey string
 const UserContextKey ContextKey = "user"
 
 type User struct {
-	ID        int       `json:"id"`
+	ID        string    `json:"id"`
 	Email     string    `json:"email"`
 	Username  string    `json:"username"`
 	Password  string    `json:"-"`
 	CreatedAt time.Time `json:"created_at"`
+}
+
+type Session struct {
+	ID        string    `json:"id"`
+	UserID    string    `json:"user_id"`
+	ExpiresAt time.Time `json:"expires_at"`
 }
 
 type Category struct {
@@ -21,38 +27,31 @@ type Category struct {
 
 type Post struct {
 	ID         int       `json:"id"`
-	UserID     int       `json:"user_id"`
+	UserID     string    `json:"user_id"`
 	Username   string    `json:"username"`
 	Title      string    `json:"title"`
 	Content    string    `json:"content"`
-	CreatedAt  time.Time `json:"created_at"`
 	Likes      int       `json:"likes"`
 	Dislikes   int       `json:"dislikes"`
 	Categories []string  `json:"categories"`
+	CreatedAt  time.Time `json:"created_at"`
 	Comments   []Comment `json:"comments,omitempty"`
 }
 
 type Comment struct {
 	ID        int       `json:"id"`
 	PostID    int       `json:"post_id"`
-	UserID     int       `json:"user_id"`
-	Username   string    `json:"username"`
-	Content    string    `json:"content"`
-	CreatedAt  time.Time `json:"created_at"`
-	Likes      int       `json:"likes"`
-	Dislikes   int       `json:"dislikes"`
+	UserID    string    `json:"user_id"`
+	Username  string    `json:"username"`
+	Content   string    `json:"content"`
+	Likes     int       `json:"likes"`
+	Dislikes  int       `json:"dislikes"`
+	CreatedAt time.Time `json:"created_at"`
 }
 
 type Reaction struct {
-	ID        int    `json:"id"`
-	UserID    int    `json:"user_id"`
-	PostID    *int   `json:"post_id,omitempty"`
-	CommentID *int   `json:"comment_id,omitempty"`
+	UserID    string `json:"user_id"`
+	PostID    int    `json:"post_id,omitempty"`
+	CommentID int    `json:"comment_id,omitempty"`
 	Type      string `json:"type"` // "like" or "dislike"
-}
-
-type Session struct {
-	ID        string    `json:"id"`
-	UserID    int       `json:"user_id"`
-	ExpiresAt time.Time `json:"expires_at"`
 }

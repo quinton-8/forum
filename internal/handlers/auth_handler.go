@@ -1,7 +1,6 @@
 package handlers
 
 import (
-	"forum/internal/models"
 	"net/http"
 	"time"
 
@@ -10,7 +9,7 @@ import (
 
 func (h *Handler) RegisterHandler(w http.ResponseWriter, r *http.Request) {
 	if r.Method == http.MethodGet {
-		// Serve registration page (omitted for brevity, usually handled by UI)
+		// Serve registration page
 		return
 	}
 
@@ -28,8 +27,8 @@ func (h *Handler) RegisterHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	existingUser, _ := h.db.GetUserByEmail(email)
-	if existingUser != nil {
+	user, _ := h.db.GetUserByEmail(email)
+	if user != nil {
 		http.Error(w, "Email already taken", http.StatusConflict)
 		return
 	}
@@ -86,27 +85,28 @@ func (h *Handler) LoginHandler(w http.ResponseWriter, r *http.Request) {
 	}
 
 	http.SetCookie(w, &http.Cookie{
-		Name:     "session_token",
+		Name:     "session_id",
 		Value:    sessionID,
 		Expires:  expiresAt,
 		HttpOnly: true,
 		Path:     "/",
+		SameSite: http.SameSiteLaxMode,
 	})
 
 	http.Redirect(w, r, "/", http.StatusSeeOther)
 }
 
 func (h *Handler) LogoutHandler(w http.ResponseWriter, r *http.Request) {
-	cookie, err := r.Cookie("session_token")
+	cookie, err := r.Cookie("session_id")
 	if err == nil {
 		h.db.DeleteSession(cookie.Value)
 		http.SetCookie(w, &http.Cookie{
-			Name:     "session_token",
+			Name:     "session_id",
 			Value:    "",
 			Expires:  time.Now().Add(-1 * time.Hour),
 			HttpOnly: true,
 			Path:     "/",
 		})
 	}
-	http.Redirect(w, r, "/", http.StatusSeeOther)
+	http.Redirect(w, r, "/login", http.StatusSeeOther)
 }

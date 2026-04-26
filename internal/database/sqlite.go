@@ -6,83 +6,87 @@ import (
 )
 
 func (s *service) InitDB() error {
-	queries := []string{
-		`CREATE TABLE IF NOT EXISTS users (
-			id INTEGER PRIMARY KEY AUTOINCREMENT,
-			email TEXT UNIQUE NOT NULL,
-			username TEXT UNIQUE NOT NULL,
-			password TEXT NOT NULL,
-			created_at DATETIME DEFAULT CURRENT_TIMESTAMP
-		)`,
-		`CREATE TABLE IF NOT EXISTS categories (
-			id INTEGER PRIMARY KEY AUTOINCREMENT,
-			name TEXT UNIQUE NOT NULL
-		)`,
-		`CREATE TABLE IF NOT EXISTS posts (
-			id INTEGER PRIMARY KEY AUTOINCREMENT,
-			user_id INTEGER NOT NULL,
-			title TEXT NOT NULL,
-			content TEXT NOT NULL,
-			created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-			FOREIGN KEY(user_id) REFERENCES users(id)
-		)`,
-		`CREATE TABLE IF NOT EXISTS posts_categories (
-			post_id INTEGER NOT NULL,
-			category_id INTEGER NOT NULL,
-			PRIMARY KEY(post_id, category_id),
-			FOREIGN KEY(post_id) REFERENCES posts(id),
-			FOREIGN KEY(category_id) REFERENCES categories(id)
-		)`,
-		`CREATE TABLE IF NOT EXISTS comments (
-			id INTEGER PRIMARY KEY AUTOINCREMENT,
-			post_id INTEGER NOT NULL,
-			user_id INTEGER NOT NULL,
-			content TEXT NOT NULL,
-			created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-			FOREIGN KEY(post_id) REFERENCES posts(id),
-			FOREIGN KEY(user_id) REFERENCES users(id)
-		)`,
-		`CREATE TABLE IF NOT EXISTS post_reactions (
-			id INTEGER PRIMARY KEY AUTOINCREMENT,
-			post_id INTEGER NOT NULL,
-			user_id INTEGER NOT NULL,
-			type TEXT NOT NULL, -- 'like' or 'dislike'
-			UNIQUE(post_id, user_id),
-			FOREIGN KEY(post_id) REFERENCES posts(id),
-			FOREIGN KEY(user_id) REFERENCES users(id)
-		)`,
-		`CREATE TABLE IF NOT EXISTS comment_reactions (
-			id INTEGER PRIMARY KEY AUTOINCREMENT,
-			comment_id INTEGER NOT NULL,
-			user_id INTEGER NOT NULL,
-			type TEXT NOT NULL, -- 'like' or 'dislike'
-			UNIQUE(comment_id, user_id),
-			FOREIGN KEY(comment_id) REFERENCES comments(id),
-			FOREIGN KEY(user_id) REFERENCES users(id)
-		)`,
-		`CREATE TABLE IF NOT EXISTS sessions (
-			id TEXT PRIMARY KEY,
-			user_id INTEGER NOT NULL,
-			expires_at DATETIME NOT NULL,
-			FOREIGN KEY(user_id) REFERENCES users(id)
-		)`,
+	if err := migrate(s.db); err != nil {
+		return err
 	}
+	return seed(s.db)
+}
 
-	for _, q := range queries {
-		if _, err := s.db.Exec(q); err != nil {
-			return fmt.Errorf("failed to execute query %s: %v", q, err)
-		}
-	}
+func migrate(db *sql.DB) error {
+	schema := `
+	CREATE TABLE IF NOT EXISTS users (
+		id         TEXT PRIMARY KEY,
+		email      TEXT UNIQUE NOT NULL,
+		username   TEXT UNIQUE NOT NULL,
+		password   TEXT NOT NULL,
+		created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+	);
 
-	// Insert default categories if none exist
+	CREATE TABLE IF NOT EXISTS sessions (
+		id         TEXT PRIMARY KEY,
+		user_id    TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+		expires_at DATETIME NOT NULL
+	);
+
+	CREATE TABLE IF NOT EXISTS categories (
+		id   INTEGER PRIMARY KEY AUTOINCREMENT,
+		name TEXT UNIQUE NOT NULL
+	);
+
+	CREATE TABLE IF NOT EXISTS posts (
+		id         INTEGER PRIMARY KEY AUTOINCREMENT,
+		user_id    TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+		title      TEXT NOT NULL,
+		content    TEXT NOT NULL,
+		created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+	);
+
+	CREATE TABLE IF NOT EXISTS post_categories (
+		post_id     INTEGER NOT NULL REFERENCES posts(id) ON DELETE CASCADE,
+		category_id INTEGER NOT NULL REFERENCES categories(id) ON DELETE CASCADE,
+		PRIMARY KEY (post_id, category_id)
+	);
+
+	CREATE TABLE IF NOT EXISTS comments (
+		id         INTEGER PRIMARY KEY AUTOINCREMENT,
+		post_id    INTEGER NOT NULL REFERENCES posts(id) ON DELETE CASCADE,
+		user_id    TEXT    NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+		content    TEXT NOT NULL,
+		created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+	);
+
+	CREATE TABLE IF NOT EXISTS post_reactions (
+		post_id INTEGER NOT NULL REFERENCES posts(id) ON DELETE CASCADE,
+		user_id TEXT    NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+		type    TEXT    NOT NULL CHECK(type IN ('like','dislike')),
+		PRIMARY KEY (post_id, user_id)
+	);
+
+	CREATE TABLE IF NOT EXISTS comment_reactions (
+		comment_id INTEGER NOT NULL REFERENCES comments(id) ON DELETE CASCADE,
+		user_id    TEXT    NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+		type       TEXT    NOT NULL CHECK(type IN ('like','dislike')),
+		PRIMARY KEY (comment_id, user_id)
+	);`
+
+	_, err := db.Exec(schema)
+	return err
+}
+
+func seed(db *sql.DB) error {
 	var count int
-	err := s.db.QueryRow("SELECT COUNT(*) FROM categories").Scan(&count)
-	if err == nil && count == 0 {
-		defaultCategories := []string{"General", "Technology", "Science", "Entertainment", "Sport"}
-		for _, cat := range defaultCategories {
-			s.db.Exec("INSERT INTO categories (name) VALUES (?)", cat)
+	db.QueryRow(`SELECT COUNT(*) FROM categories`).Scan(&count)
+	if count > 0 {
+		return nil
+	}
+	categories := []string{
+		"Technology", "Sports", "Gaming",
+		"Science", "Music", "Movies", "General",
+	}
+	for _, name := range categories {
+		if _, err := db.Exec(`INSERT INTO categories (name) VALUES (?)`, name); err != nil {
+			return fmt.Errorf("seed category %q: %w", name, err)
 		}
 	}
-
 	return nil
 }
