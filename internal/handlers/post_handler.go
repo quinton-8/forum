@@ -20,8 +20,6 @@ func (h *Handler) HomeHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// In a real application, you'd render an HTML template here.
-	// For this task, I'll return JSON to demonstrate the logic.
 	w.Header().Set("Content-Type", "application/json")
 	json.NewEncoder(w).Encode(posts)
 }
@@ -50,7 +48,6 @@ func (h *Handler) PostDetailHandler(w http.ResponseWriter, r *http.Request) {
 
 func (h *Handler) CreatePostHandler(w http.ResponseWriter, r *http.Request) {
 	if r.Method == http.MethodGet {
-		// Serve post creation form
 		return
 	}
 
@@ -138,7 +135,7 @@ func (h *Handler) ReactionHandler(w http.ResponseWriter, r *http.Request) {
 	}
 
 	user := r.Context().Value(models.UserContextKey).(*models.User)
-	reactionType := r.FormValue("type") // "like" or "dislike"
+	reactionType := r.FormValue("type")
 	if reactionType != "like" && reactionType != "dislike" {
 		http.Error(w, "Invalid reaction type", http.StatusBadRequest)
 		return
@@ -166,7 +163,6 @@ func (h *Handler) ReactionHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// Redirect back to the post or home
 	referer := r.Header.Get("Referer")
 	if referer != "" {
 		http.Redirect(w, r, referer, http.StatusSeeOther)
