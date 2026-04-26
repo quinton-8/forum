@@ -6,6 +6,9 @@ type ContextKey string
 
 const UserContextKey ContextKey = "user"
 
+// NOTE (aloduor): Updated UserID fields to string to support Charity's 
+// UUID implementation.
+
 type User struct {
 	ID        string    `json:"id"`
 	Email     string    `json:"email"`

@@ -5,6 +5,9 @@ import (
 	"fmt"
 )
 
+// NOTE (aloduor): Updated users.id to TEXT and added InitDB to align with 
+// Charity's UUID requirement and the Service interface contract.
+
 func (s *service) InitDB() error {
 	if err := migrate(s.db); err != nil {
 		return err
