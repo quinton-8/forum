@@ -2,12 +2,10 @@ package database
 
 import (
 	"database/sql"
-	//"fmt"
 	"forum/internal/models"
-	//"strings"
 )
 
-func (s *service) CreatePost(userID int, title, content string, categoryIDs []int) (int, error) {
+func (s *service) CreatePost(userID string, title, content string, categoryIDs []int) (int, error) {
 	tx, err := s.db.Begin()
 	if err != nil {
 		return 0, err
@@ -55,21 +53,7 @@ func (s *service) GetAllPosts() ([]models.Post, error) {
 	}
 	defer rows.Close()
 
-	var posts []models.Post
-	for rows.Next() {
-		var p models.Post
-		err := rows.Scan(&p.ID, &p.UserID, &p.Username, &p.Title, &p.Content, &p.CreatedAt, &p.Likes, &p.Dislikes)
-		if err != nil {
-			return nil, err
-		}
-		categories, err := s.getPostCategories(p.ID)
-		if err != nil {
-			return nil, err
-		}
-		p.Categories = categories
-		posts = append(posts, p)
-	}
-	return posts, nil
+	return s.scanPosts(rows)
 }
 
 func (s *service) GetPostByID(id int) (*models.Post, error) {
@@ -130,7 +114,7 @@ func (s *service) getPostCategories(postID int) ([]string, error) {
 	return categories, nil
 }
 
-func (s *service) GetPostsByUserID(userID int) ([]models.Post, error) {
+func (s *service) GetPostsByUserID(userID string) ([]models.Post, error) {
 	query := `
 	SELECT 
 		p.id, p.user_id, u.username, p.title, p.content, p.created_at,
@@ -171,7 +155,7 @@ func (s *service) GetPostsByCategory(categoryID int) ([]models.Post, error) {
 	return s.scanPosts(rows)
 }
 
-func (s *service) GetLikedPostsByUserID(userID int) ([]models.Post, error) {
+func (s *service) GetLikedPostsByUserID(userID string) ([]models.Post, error) {
 	query := `
 	SELECT 
 		p.id, p.user_id, u.username, p.title, p.content, p.created_at,
@@ -210,7 +194,7 @@ func (s *service) scanPosts(rows *sql.Rows) ([]models.Post, error) {
 	return posts, nil
 }
 
-func (s *service) CreateComment(postID, userID int, content string) error {
+func (s *service) CreateComment(postID int, userID string, content string) error {
 	query := `INSERT INTO comments (post_id, user_id, content) VALUES (?, ?, ?)`
 	_, err := s.db.Exec(query, postID, userID, content)
 	return err
@@ -245,7 +229,7 @@ func (s *service) GetCommentsByPostID(postID int) ([]models.Comment, error) {
 	return comments, nil
 }
 
-func (s *service) TogglePostReaction(postID, userID int, reactionType string) error {
+func (s *service) TogglePostReaction(postID int, userID string, reactionType string) error {
 	var existingType string
 	query := `SELECT type FROM post_reactions WHERE post_id = ? AND user_id = ?`
 	err := s.db.QueryRow(query, postID, userID).Scan(&existingType)
@@ -265,7 +249,7 @@ func (s *service) TogglePostReaction(postID, userID int, reactionType string) er
 	return err
 }
 
-func (s *service) ToggleCommentReaction(commentID, userID int, reactionType string) error {
+func (s *service) ToggleCommentReaction(commentID int, userID string, reactionType string) error {
 	var existingType string
 	query := `SELECT type FROM comment_reactions WHERE comment_id = ? AND user_id = ?`
 	err := s.db.QueryRow(query, commentID, userID).Scan(&existingType)
