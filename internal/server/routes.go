@@ -11,10 +11,10 @@ func (s *Server) RegisterRoutes() http.Handler {
 	h := handlers.NewHandler(s.db)
 	mux := http.NewServeMux()
 
-	// Auth routes
-	mux.HandleFunc("/register", h.RegisterHandler)
-	mux.HandleFunc("/login", h.LoginHandler)
-	mux.HandleFunc("/logout", h.LogoutHandler)
+	// Auth routes (To be enabled once co-developer completes implementation)
+	// mux.HandleFunc("/register", h.RegisterHandler)
+	// mux.HandleFunc("/login", h.LoginHandler)
+	// mux.HandleFunc("/logout", h.LogoutHandler)
 
 	// Public routes
 	mux.HandleFunc("/", h.AuthMiddleware(h.HomeHandler))
