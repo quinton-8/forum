@@ -11,13 +11,19 @@ func (s *Server) RegisterRoutes() http.Handler {
 	h := handlers.NewHandler(s.db)
 	mux := http.NewServeMux()
 
-	// Auth routes (To be enabled once co-developer completes implementation)
-	// mux.HandleFunc("/register", h.RegisterHandler)
-	// mux.HandleFunc("/login", h.LoginHandler)
-	// mux.HandleFunc("/logout", h.LogoutHandler)
+	//Get the raw *sql.DB from the service to pass to the middleware
+    // This assumes you add a DB() method to your service or use a type assertion
 
-	// Public routes
-	mux.HandleFunc("/", h.AuthMiddleware(h.HomeHandler))
+	db := s.db.DB()
+
+
+	//  //Auth routes
+	//  mux.HandleFunc("/register", h.RegisterHandler)
+	//  mux.HandleFunc("/login", h.LoginHandler)
+	//  mux.HandleFunc("/logout", h.LogoutHandler)
+
+	// Public routes- wrapped in sessionMiddleware to load user info if it exists
+	mux.HandleFunc("/", handlers.SessionMiddleware(db, http.HandleFunc(h.HomeHandler())))
 	mux.HandleFunc("/posts/", h.AuthMiddleware(h.PostDetailHandler))
 	mux.HandleFunc("/filter", h.AuthMiddleware(h.FilterHandler))
 
