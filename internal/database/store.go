@@ -12,6 +12,7 @@ import (
 
 	_ "github.com/joho/godotenv/autoload"
 	_ "github.com/mattn/go-sqlite3"
+	"forum/internal/models"
 )
 
 // Service represents a service that interacts with a database.
@@ -23,6 +24,10 @@ type Service interface {
 	// Close terminates the database connection.
 	// It returns an error if the connection cannot be closed.
 	Close() error
+
+	CreateUser(email, username, password string) error
+    GetUserByEmail(email string) (*models.User, error)
+    GetUserByID(id string) (*models.User, error)
 }
 
 type service struct {
