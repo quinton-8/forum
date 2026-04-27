@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Feeds - Forum</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    
+    <div class="feeds-page-wrapper">
+        
+        <header class="feeds-header">
+            <div class="search-icon">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="11" cy="11" r="8"></circle>
+                    <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                </svg>
+            </div>
+            <div class="brand-title">FORUM</div>
+            <div class="header-actions">
+                <a href="/posts/create" class="btn-nav">Create Post</a>
+                <a href="/logout" class="btn-nav">Log Out</a>
+            </div>
+        </header>
+
+        <div class="feeds-container">
+            
+            <aside class="feeds-sidebar">
+                <div class="sidebar-card">
+                    <button class="sidebar-btn">Mine Posts</button>
+                    
+                    <div class="sidebar-section-title">Categories</div>
+                    <ul class="category-list">
+                        <li>Technology</li>
+                        <li>Health</li>
+                        <li>life</li>
+                        <li>coding</li>
+                        <li>War</li>
+                        <li>Business</li>
+                    </ul>
+
+                    <button class="sidebar-btn">Liked Posts</button>
+                    <button class="sidebar-btn">Disliked Posts</button>
+                </div>
+            </aside>
+
+            <main class="feeds-main">
+                
+                <article class="feed-card">
+                    <div class="feed-card-header">
+                        <div class="user-name-tab">User Name</div>
+                    </div>
+                    <div class="feed-card-body">
+                        </div>
+                    <div class="feed-card-footer">
+                        <button class="reaction-btn like-btn">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3zM7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"></path></svg>
+                        </button>
+                        <button class="reaction-btn dislike-btn">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 15v4a3 3 0 0 0 3 3l4-9V2H5.72a2 2 0 0 0-2 1.7l-1.38 9a2 2 0 0 0 2 2.3zm7-13h2.67A2.31 2.31 0 0 1 22 4v7a2.31 2.31 0 0 1-2.33 2H17"></path></svg>
+                        </button>
+                    </div>
+                </article>
+
+                <article class="feed-card">
+                    <div class="feed-card-header">
+                        <div class="user-name-tab">User Name</div>
+                    </div>
+                    <div class="feed-card-body">
+                        </div>
+                    <div class="feed-card-footer">
+                        <button class="reaction-btn like-btn">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3zM7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"></path></svg>
+                        </button>
+                        <button class="reaction-btn dislike-btn">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 15v4a3 3 0 0 0 3 3l4-9V2H5.72a2 2 0 0 0-2 1.7l-1.38 9a2 2 0 0 0 2 2.3zm7-13h2.67A2.31 2.31 0 0 1 22 4v7a2.31 2.31 0 0 1-2.33 2H17"></path></svg>
+                        </button>
+                    </div>
+                </article>
+
+                <div class="load-more-container">
+                    <button class="btn-load-more">Mine Posts</button>
+                </div>
+
+            </main>
+        </div>
+    </div>
+
+</body>
+</html>
