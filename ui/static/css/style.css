@@ -1232,3 +1232,121 @@ body{
 		width:min(460px, calc(100vw - 24px));
 	}
 }
+
+/* Base Styles */
+.auth-page-wrapper {
+    background-color: #fcecd5; 
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+}
+
+h1.page-title {
+    font-size: 28px;
+    font-weight: bold;
+    margin-bottom: 10px;
+    color: #333;
+}
+
+h2.app-name {
+    font-size: 20px;
+    font-weight: bold;
+    margin-bottom: 30px;
+    color: #333;
+}
+
+/* Main Card Container */
+.auth-card {
+    background-color: #f5dfc1; /* Slightly darker beige for the card */
+    width: 380px;
+    padding: 30px 40px 40px;
+    border-radius: 8px;
+    box-shadow: 12px 12px 20px rgba(180, 150, 110, 0.4);
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+/* Unique Tabbed Input Group */
+.input-group {
+    width: 100%;
+    margin-bottom: 20px;
+    position: relative;
+}
+
+.input-tab-label {
+    background-color: #fdfaf6; /* White input color */
+    display: inline-block;
+    padding: 5px 12px;
+    font-size: 12px;
+    color: #555;
+    border-radius: 8px 8px 0 0; /* Rounded top corners */
+    margin-bottom: -1px; /* Overlap the input box slightly */
+    position: relative;
+    z-index: 2;
+    box-shadow: 0px -2px 5px rgba(0,0,0,0.02);
+}
+
+.input-field {
+    width: 100%;
+    background-color: #fdfaf6;
+    border: none;
+    height: 40px;
+    padding: 0 15px;
+    font-size: 14px;
+    border-radius: 0 8px 8px 8px; /* Square top-left, rounded others */
+    box-sizing: border-box;
+    outline: none;
+    box-shadow: 4px 4px 10px rgba(180, 150, 110, 0.2);
+    position: relative;
+    z-index: 1;
+}
+
+/* Submit Button */
+.btn-submit {
+    background: linear-gradient(180deg, #fcd581 0%, #f3b143 100%);
+    border: none;
+    padding: 12px 40px;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: bold;
+    cursor: pointer;
+    color: #333;
+    margin-top: 15px;
+    margin-bottom: 30px;
+    box-shadow: 4px 4px 10px rgba(180, 150, 110, 0.4);
+    transition: transform 0.1s ease;
+}
+
+.btn-submit:active {
+    transform: translateY(2px);
+    box-shadow: 2px 2px 5px rgba(180, 150, 110, 0.4);
+}
+
+/* Footer Actions (Google Sign in & Switch mode) */
+.footer-actions {
+    display: flex;
+    justify-content: space-between;
+    width: 100%;
+    gap: 15px;
+}
+
+.btn-footer {
+    background-color: #fdfaf6;
+    border: none;
+    padding: 12px 10px;
+    border-radius: 6px;
+    font-size: 11px;
+    cursor: pointer;
+    flex: 1;
+    color: #333;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    line-height: 1.4;
+    box-shadow: 4px 4px 10px rgba(180, 150, 110, 0.2);
+}
