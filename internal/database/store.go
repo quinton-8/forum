@@ -10,6 +10,7 @@ import (
 	"strconv"
 	"sync"
 	"time"
+	"forum/internal/models"
 
 	_ "github.com/joho/godotenv/autoload"
 	_ "github.com/mattn/go-sqlite3"
@@ -17,11 +18,39 @@ import (
 
 // Service represents a service that interacts with a database.
 type Service interface {
-	// Health returns a map of health status information.
 	Health() map[string]string
-
-	// Close terminates the database connection.
 	Close() error
+	InitDB() error
+
+	// User operations
+	CreateUser(email, username, password string) error
+	GetUserByEmail(email string) (*models.User, error)
+	GetUserByID(id int) (*models.User, error)
+
+	// Session operations
+	CreateSession(userID int, expiresAt time.Time) (string, error)
+	GetSession(sessionID string) (*models.Session, error)
+	DeleteSession(sessionID string) error
+	DeleteUserSessions(userID int) error
+
+	// Post operations
+	CreatePost(userID int, title, content string, categoryIDs []int) (int, error)
+	GetAllPosts() ([]models.Post, error)
+	GetPostByID(id int) (*models.Post, error)
+	GetPostsByUserID(userID int) ([]models.Post, error)
+	GetPostsByCategory(categoryID int) ([]models.Post, error)
+	GetLikedPostsByUserID(userID int) ([]models.Post, error)
+
+	// Comment operations
+	CreateComment(postID, userID int, content string) error
+	GetCommentsByPostID(postID int) ([]models.Comment, error)
+
+	// Reaction operations
+	TogglePostReaction(postID, userID int, reactionType string) error
+	ToggleCommentReaction(commentID, userID int, reactionType string) error
+
+	// Category operations
+	GetAllCategories() ([]models.Category, error)
 }
 
 type service struct {

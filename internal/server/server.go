@@ -20,11 +20,21 @@ type Server struct {
 }
 
 func NewServer() *http.Server {
-	port, _ := strconv.Atoi(os.Getenv("PORT"))
+	portStr := os.Getenv("PORT")
+	if portStr == "" {
+		portStr = "8080"
+	}
+	port, _ := strconv.Atoi(portStr)
+	db := database.New()
+	if err := db.InitDB(); err != nil {
+		fmt.Printf("failed to initialize database: %v\n", err)
+		os.Exit(1)
+	}
+
 	NewServer := &Server{
 		port: port,
 
-		db: database.New(),
+		db: db,
 	}
 
 	// Declare Server config
