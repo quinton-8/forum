@@ -42,6 +42,7 @@ func (s *Server) RegisterRoutes() http.Handler {
 	// Public routes
 	mux.Handle("/", session(h.HomeHandler))
 	mux.Handle("/posts/", session(h.PostDetailHandler))
+	mux.Handle("/posts/comments", session(h.PostDetailHandler)) // Added for the comments page
 	mux.Handle("/filter", session(h.FilterHandler))
 
 	// Protected routes
