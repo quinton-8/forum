@@ -27,4 +27,27 @@ func (h *Handler) HomeHandler(w http.ResponseWriter, r *http.Request) {
 	json.NewEncoder(w).Encode(posts)
 }
 
+func (h *Handler) PostDetailHandler(w http.ResponseWriter, r *http.Request) {
+	//extract ID from path
+	idStr := strings.TrimPrefix(r.URL.Path,"/posts/")
+	idStr = strings.TrimPrefix(idStr, "comments") //handle extra route segments if present
 
+	if idStr == "" {
+		idStr = r.URL.Query().Get("id")
+	}
+
+	id, err := strconv.Atoi(idStr)
+	if err != nil || id <= 0 {
+		http.NotFound(w, r)
+		return
+	}
+
+	post, err := h.db.GetPostByID(id)
+	if post == nil || err != nil {
+		http.NotFound(w, r)
+		return
+	}
+
+	w.Header().Set("Content-Type", "application/json")
+    json.NewEncoder(w).Encode(post)
+}
