@@ -1,1 +1,85 @@
 package database
+
+import (
+	"database/sql"
+	"fmt"
+)
+
+func migrate(db *sql.DB) error {
+	schema := `
+	CREATE TABLE IF NOT EXISTS users (
+		id         TEXT PRIMARY KEY,
+		email      TEXT UNIQUE NOT NULL,
+		username   TEXT UNIQUE NOT NULL,
+		password   TEXT NOT NULL,
+		created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+	);
+
+	CREATE TABLE IF NOT EXISTS sessions (
+		id         TEXT PRIMARY KEY,
+		user_id    TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+		expires_at DATETIME NOT NULL
+	);
+
+	CREATE TABLE IF NOT EXISTS categories (
+		id   INTEGER PRIMARY KEY AUTOINCREMENT,
+		name TEXT UNIQUE NOT NULL
+	);
+
+	CREATE TABLE IF NOT EXISTS posts (
+		id         INTEGER PRIMARY KEY AUTOINCREMENT,
+		user_id    TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+		title      TEXT NOT NULL,
+		content    TEXT NOT NULL,
+		created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+	);
+
+	CREATE TABLE IF NOT EXISTS post_categories (
+		post_id     INTEGER NOT NULL REFERENCES posts(id) ON DELETE CASCADE,
+		category_id INTEGER NOT NULL REFERENCES categories(id) ON DELETE CASCADE,
+		PRIMARY KEY (post_id, category_id)
+	);
+
+	CREATE TABLE IF NOT EXISTS comments (
+		id         INTEGER PRIMARY KEY AUTOINCREMENT,
+		post_id    INTEGER NOT NULL REFERENCES posts(id) ON DELETE CASCADE,
+		user_id    TEXT    NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+		content    TEXT NOT NULL,
+		created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+	);
+
+	CREATE TABLE IF NOT EXISTS post_reactions (
+		post_id INTEGER NOT NULL REFERENCES posts(id) ON DELETE CASCADE,
+		user_id TEXT    NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+		type    TEXT    NOT NULL CHECK(type IN ('like','dislike')),
+		PRIMARY KEY (post_id, user_id)
+	);
+
+	CREATE TABLE IF NOT EXISTS comment_reactions (
+		comment_id INTEGER NOT NULL REFERENCES comments(id) ON DELETE CASCADE,
+		user_id    TEXT    NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+		type       TEXT    NOT NULL CHECK(type IN ('like','dislike')),
+		PRIMARY KEY (comment_id, user_id)
+	);`
+
+	_, err := db.Exec(schema)
+	return err
+}
+
+func seed(db *sql.DB) error {
+	var count int
+	db.QueryRow(`SELECT COUNT(*) FROM categories`).Scan(&count)
+	if count > 0 {
+		return nil
+	}
+	categories := []string{
+		"Technology", "Sports", "Gaming",
+		"Science", "Music", "Movies", "General",
+	}
+	for _, name := range categories {
+		if _, err := db.Exec(`INSERT INTO categories (name) VALUES (?)`, name); err != nil {
+			return fmt.Errorf("seed category %q: %w", name, err)
+		}
+	}
+	return nil
+}
