@@ -32,8 +32,8 @@
             <div class="feed-user-group">
               <div class="feed-avatar"></div>
               <div>
-                <h2 class="feed-user-name">User Name</h2>
-                <p class="feed-post-time">2 mins ago</p>
+                <h2 class="feed-user-name">{{.Username}}</h2>
+                <p class="feed-post-time">{{.CreatedAt}}</p>
               </div>
             </div>
 
@@ -46,7 +46,10 @@
 
           <div class="feed-post-body">
             <p class="feed-post-text">
-              This is a great post! Really enjoyed reading it.
+              {{.Title}}
+            </p>
+            <p class="feed-post-text">
+              {{.Content}}
             </p>
           </div>
 
@@ -56,7 +59,7 @@
                 <path d="M10 11V4.8c0-.8.3-1.5.8-2l.2-.2 1.9 1.9c.3.3.5.8.4 1.2L13 9h6.2c1 0 1.7.9 1.5 1.9l-1 6.4c-.1.8-.8 1.3-1.6 1.3H10"></path>
                 <path d="M4 11h4v9H4z"></path>
               </svg>
-              <span>24</span>
+              <span>{{.Likes}}</span>
             </div>
 
             <div class="reaction-stat">
@@ -64,7 +67,7 @@
                 <path d="M14 13v6.2c0 .8-.3 1.5-.8 2l-.2.2-1.9-1.9c-.3-.3-.5-.8-.4-1.2L11 15H4.8c-1 0-1.7-.9-1.5-1.9l1-6.4c.1-.8.8-1.3 1.6-1.3H14"></path>
                 <path d="M20 13h-4V4h4z"></path>
               </svg>
-              <span>3</span>
+              <span>{{.Dislikes}}</span>
             </div>
           </footer>
         </article>
@@ -81,13 +84,14 @@
           </div>
 
           <div class="comment-stack">
-            <article class="comment-item-card">
+            {{range .Comments}}
+            <article class="comment-item-card" data-comment-id="{{.ID}}">
               <div class="comment-item-top">
                 <div class="feed-user-group">
                   <div class="feed-avatar"></div>
                   <div>
-                    <h3 class="feed-user-name">User Name</h3>
-                    <p class="feed-post-time">2 mins ago</p>
+                    <h3 class="feed-user-name">{{.Username}}</h3>
+                    <p class="feed-post-time">{{.CreatedAt}}</p>
                   </div>
                 </div>
 
@@ -98,12 +102,16 @@
                 </button>
               </div>
 
-              <p class="comment-item-text">Thanks for sharing this. Very helpful!</p>
+              <p class="comment-item-text">{{.Content}}</p>
 
               <div class="comment-item-actions">
                 <div class="comment-links">
-                  <button>Like</button>
-                  <button>Reply</button>
+                  <form method="POST" action="/reactions/comment" style="display:inline;">
+                    <input type="hidden" name="comment_id" value="{{.ID}}">
+                    <input type="hidden" name="type" value="like">
+                    <button type="submit">Like</button>
+                  </form>
+                  <button type="button">Reply</button>
                 </div>
 
                 <div class="reaction-stat reaction-stat-small">
@@ -111,203 +119,30 @@
                     <path d="M10 11V4.8c0-.8.3-1.5.8-2l.2-.2 1.9 1.9c.3.3.5.8.4 1.2L13 9h6.2c1 0 1.7.9 1.5 1.9l-1 6.4c-.1.8-.8 1.3-1.6 1.3H10"></path>
                     <path d="M4 11h4v9H4z"></path>
                   </svg>
-                  <span>5</span>
+                  <span>{{.Likes}}</span>
                 </div>
               </div>
             </article>
-
-            <article class="comment-item-card">
-              <div class="comment-item-top">
-                <div class="feed-user-group">
-                  <div class="feed-avatar"></div>
-                  <div>
-                    <h3 class="feed-user-name">User Name</h3>
-                    <p class="feed-post-time">10 mins ago</p>
-                  </div>
-                </div>
-
-                <button class="more-button" aria-label="More options">
-                  <span></span>
-                  <span></span>
-                  <span></span>
-                </button>
-              </div>
-
-              <p class="comment-item-text">I totally agree with your point.</p>
-
-              <div class="comment-item-actions">
-                <div class="comment-links">
-                  <button>Like</button>
-                  <button>Reply</button>
-                </div>
-
-                <div class="reaction-stat reaction-stat-small">
-                  <svg viewBox="0 0 24 24" aria-hidden="true">
-                    <path d="M10 11V4.8c0-.8.3-1.5.8-2l.2-.2 1.9 1.9c.3.3.5.8.4 1.2L13 9h6.2c1 0 1.7.9 1.5 1.9l-1 6.4c-.1.8-.8 1.3-1.6 1.3H10"></path>
-                    <path d="M4 11h4v9H4z"></path>
-                  </svg>
-                  <span>8</span>
-                </div>
-              </div>
-            </article>
-
-            <article class="comment-item-card">
-              <div class="comment-item-top">
-                <div class="feed-user-group">
-                  <div class="feed-avatar"></div>
-                  <div>
-                    <h3 class="feed-user-name">User Name</h3>
-                    <p class="feed-post-time">25 mins ago</p>
-                  </div>
-                </div>
-
-                <button class="more-button" aria-label="More options">
-                  <span></span>
-                  <span></span>
-                  <span></span>
-                </button>
-              </div>
-
-              <p class="comment-item-text">Can you explain more about this?</p>
-
-              <div class="comment-item-actions">
-                <div class="comment-links">
-                  <button>Like</button>
-                  <button>Reply</button>
-                </div>
-
-                <div class="reaction-stat reaction-stat-small">
-                  <svg viewBox="0 0 24 24" aria-hidden="true">
-                    <path d="M10 11V4.8c0-.8.3-1.5.8-2l.2-.2 1.9 1.9c.3.3.5.8.4 1.2L13 9h6.2c1 0 1.7.9 1.5 1.9l-1 6.4c-.1.8-.8 1.3-1.6 1.3H10"></path>
-                    <path d="M4 11h4v9H4z"></path>
-                  </svg>
-                  <span>2</span>
-                </div>
-              </div>
-            </article>
-
-            <article class="comment-item-card">
-              <div class="comment-item-top">
-                <div class="feed-user-group">
-                  <div class="feed-avatar"></div>
-                  <div>
-                    <h3 class="feed-user-name">User Name</h3>
-                    <p class="feed-post-time">1 hour ago</p>
-                  </div>
-                </div>
-
-                <button class="more-button" aria-label="More options">
-                  <span></span>
-                  <span></span>
-                  <span></span>
-                </button>
-              </div>
-
-              <p class="comment-item-text">Interesting perspective!</p>
-
-              <div class="comment-item-actions">
-                <div class="comment-links">
-                  <button>Like</button>
-                  <button>Reply</button>
-                </div>
-
-                <div class="reaction-stat reaction-stat-small">
-                  <svg viewBox="0 0 24 24" aria-hidden="true">
-                    <path d="M10 11V4.8c0-.8.3-1.5.8-2l.2-.2 1.9 1.9c.3.3.5.8.4 1.2L13 9h6.2c1 0 1.7.9 1.5 1.9l-1 6.4c-.1.8-.8 1.3-1.6 1.3H10"></path>
-                    <path d="M4 11h4v9H4z"></path>
-                  </svg>
-                  <span>6</span>
-                </div>
-              </div>
-            </article>
-
-            <article class="comment-item-card">
-              <div class="comment-item-top">
-                <div class="feed-user-group">
-                  <div class="feed-avatar"></div>
-                  <div>
-                    <h3 class="feed-user-name">User Name</h3>
-                    <p class="feed-post-time">2 hours ago</p>
-                  </div>
-                </div>
-
-                <button class="more-button" aria-label="More options">
-                  <span></span>
-                  <span></span>
-                  <span></span>
-                </button>
-              </div>
-
-              <p class="comment-item-text">Well said!</p>
-
-              <div class="comment-item-actions">
-                <div class="comment-links">
-                  <button>Like</button>
-                  <button>Reply</button>
-                </div>
-
-                <div class="reaction-stat reaction-stat-small">
-                  <svg viewBox="0 0 24 24" aria-hidden="true">
-                    <path d="M10 11V4.8c0-.8.3-1.5.8-2l.2-.2 1.9 1.9c.3.3.5.8.4 1.2L13 9h6.2c1 0 1.7.9 1.5 1.9l-1 6.4c-.1.8-.8 1.3-1.6 1.3H10"></path>
-                    <path d="M4 11h4v9H4z"></path>
-                  </svg>
-                  <span>1</span>
-                </div>
-              </div>
-            </article>
-
-            <article class="comment-item-card">
-              <div class="comment-item-top">
-                <div class="feed-user-group">
-                  <div class="feed-avatar"></div>
-                  <div>
-                    <h3 class="feed-user-name">User Name</h3>
-                    <p class="feed-post-time">3 hours ago</p>
-                  </div>
-                </div>
-
-                <button class="more-button" aria-label="More options">
-                  <span></span>
-                  <span></span>
-                  <span></span>
-                </button>
-              </div>
-
-              <p class="comment-item-text">This makes a lot of sense.</p>
-
-              <div class="comment-item-actions">
-                <div class="comment-links">
-                  <button>Like</button>
-                  <button>Reply</button>
-                </div>
-
-                <div class="reaction-stat reaction-stat-small">
-                  <svg viewBox="0 0 24 24" aria-hidden="true">
-                    <path d="M10 11V4.8c0-.8.3-1.5.8-2l.2-.2 1.9 1.9c.3.3.5.8.4 1.2L13 9h6.2c1 0 1.7.9 1.5 1.9l-1 6.4c-.1.8-.8 1.3-1.6 1.3H10"></path>
-                    <path d="M4 11h4v9H4z"></path>
-                  </svg>
-                  <span>3</span>
-                </div>
-              </div>
-            </article>
+            {{end}}
           </div>
         </section>
 
         <button class="fab-comment-toggle" id="openCommentBox" aria-label="Add comment">+</button>
 
-        <div class="comment-composer-sheet" id="commentComposer">
+        <form method="POST" action="/comments/create" class="comment-composer-sheet" id="commentComposer">
           <div class="composer-sheet-header">
             <h2>Add a Comment</h2>
-            <button class="composer-close" id="closeCommentBox" aria-label="Close comment box">
+            <button type="button" class="composer-close" id="closeCommentBox" aria-label="Close comment box">
               <span></span>
               <span></span>
             </button>
           </div>
 
-          <textarea class="composer-sheet-input" placeholder="Write your comment here..."></textarea>
+          <input type="hidden" name="post_id" value="{{.ID}}">
+          <textarea class="composer-sheet-input" name="content" placeholder="Write your comment here..." required></textarea>
 
           <div class="composer-sheet-actions">
-            <button class="photo-button">
+            <button type="button" class="photo-button">
               <svg viewBox="0 0 24 24" aria-hidden="true">
                 <rect x="4" y="5" width="16" height="14" rx="2"></rect>
                 <circle cx="9" cy="10" r="1.7"></circle>
@@ -316,9 +151,9 @@
               <span>Add Photo</span>
             </button>
 
-            <button class="submit-comment-button">Post Comment</button>
+            <button type="submit" class="submit-comment-button">Post Comment</button>
           </div>
-        </div>
+        </form>
 
         <div class="comment-sheet-backdrop" id="commentBackdrop"></div>
 

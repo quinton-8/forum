@@ -30,8 +30,8 @@ func (s *service) CreateUser(email, username, password, firstName, surname, midd
 
 	userID := uuid.NewString()
 	_, err = s.db.Exec(
-    `INSERT INTO users (id, first_name, surname, middle_name, email, username, password) VALUES (?, ?, ?, ?, ?, ?, ?)`,
-    userID, firstName, surname, middleName, email, username, string(hash),
+		`INSERT INTO users (id, first_name, surname, middle_name, email, username, password) VALUES (?, ?, ?, ?, ?, ?, ?)`,
+		userID, firstName, surname, middleName, email, username, string(hash),
 	)
 	if err != nil {
 		return fmt.Errorf("failed to create user: %w", err)
@@ -59,8 +59,8 @@ func (s *service) GetUserByEmail(email string) (*models.User, error) {
 func (s *service) GetUserByID(id string) (*models.User, error) {
 	var user models.User
 	err := s.db.QueryRow(
-		`SELECT id, email, username, created_at FROM users WHERE id = ?`, id,
-	).Scan(&user.ID, &user.Email, &user.Username, &user.CreatedAt)
+		`SELECT id, first_name, surname, middle_name, email, username, bio, avatar, created_at FROM users WHERE id = ?`, id,
+	).Scan(&user.ID, &user.FirstName, &user.Surname, &user.MiddleName, &user.Email, &user.Username, &user.Bio, &user.Avatar, &user.CreatedAt)
 
 	if err == sql.ErrNoRows {
 		return nil, fmt.Errorf("user not found")
@@ -70,4 +70,12 @@ func (s *service) GetUserByID(id string) (*models.User, error) {
 	}
 
 	return &user, nil
+}
+
+func (s *service) UpdateUserBio(userID, bio string) error {
+	_, err := s.db.Exec(`UPDATE users SET bio = ? WHERE id = ?`, bio, userID)
+	if err != nil {
+		return fmt.Errorf("failed to update bio: %w", err)
+	}
+	return nil
 }

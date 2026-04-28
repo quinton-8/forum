@@ -10,9 +10,9 @@
     <main class="profile-preview-page">
       <section class="profile-preview-shell">
         <div class="profile-top-actions">
-          <a class="profile-top-button" href="comment.html">Post Page</a>
-          <a class="profile-top-button" href="create_post.html">Create Post</a>
-          <a class="profile-top-button" href="#">Log Out</a>
+          <a class="profile-top-button" href="/">Feed</a>
+          <a class="profile-top-button" href="/posts/create">Create Post</a>
+          <a class="profile-top-button" href="/logout">Log Out</a>
         </div>
 
         <div class="profile-stage-card">
@@ -29,10 +29,11 @@
                 </button>
               </div>
             </div>
-            <h1 class="profile-username profile-username-preview">User Name</h1>
+            <h1 class="profile-username profile-username-preview">{{.Username}}</h1>
           </header>
 
-          <section class="bio-stage bio-stage-empty" id="emptyBioState">
+          <section class="bio-stage {{if .Bio}}bio-stage-filled{{else}}bio-stage-empty{{end}}" id="{{if .Bio}}filledBioState{{else}}emptyBioState{{end}}">
+            {{if not .Bio}}
             <button class="bio-empty-button" id="openBioEditorFromEmpty">
               <span class="bio-empty-icon">
                 <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -43,12 +44,9 @@
               <span class="bio-empty-title">Add a bio</span>
               <span class="bio-empty-subtitle">Tell others about yourself</span>
             </button>
-          </section>
-
-          <section class="bio-stage bio-stage-filled is-hidden" id="filledBioState">
+            {{else}}
             <div class="bio-filled-copy" id="profileBioText">
-              Passionate about technology, design and building products that make people's lives
-              easier.
+              {{.Bio}}
             </div>
             <div class="bio-filled-actions">
               <button class="bio-action-button" id="editBioButton">
@@ -70,6 +68,7 @@
                 <span>Remove</span>
               </button>
             </div>
+            {{end}}
           </section>
         </div>
 
@@ -90,26 +89,26 @@
 
       <div class="bio-editor-backdrop" id="bioEditorBackdrop"></div>
 
-      <section class="bio-editor-sheet" id="bioEditorSheet" aria-label="Edit your bio">
+      <form method="POST" action="/profile/update-bio" class="bio-editor-sheet" id="bioEditorSheet" aria-label="Edit your bio">
         <div class="bio-editor-header">
           <h2>Edit your bio</h2>
-          <button class="bio-editor-close" id="closeBioEditor" aria-label="Close bio editor">
+          <button type="button" class="bio-editor-close" id="closeBioEditor" aria-label="Close bio editor">
             <span></span>
             <span></span>
           </button>
         </div>
 
-        <textarea class="bio-editor-input" id="bioEditorInput" maxlength="150">Passionate about technology, design and building products that make people's lives easier.</textarea>
+        <textarea class="bio-editor-input" id="bioEditorInput" name="bio" maxlength="150">{{.Bio}}</textarea>
 
         <div class="bio-editor-footer">
           <span class="bio-character-count" id="bioCharacterCount">0/150</span>
 
           <div class="bio-editor-actions">
-            <button class="bio-editor-button bio-editor-cancel" id="cancelBioEdit">Cancel</button>
-            <button class="bio-editor-button bio-editor-save" id="saveBioEdit">Save</button>
+            <button type="button" class="bio-editor-button bio-editor-cancel" id="cancelBioEdit">Cancel</button>
+            <button type="submit" class="bio-editor-button bio-editor-save" id="saveBioEdit">Save</button>
           </div>
         </div>
-      </section>
+      </form>
     </main>
 
     <script src="../static/js/app.js"></script>

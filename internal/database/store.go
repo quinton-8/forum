@@ -10,11 +10,11 @@ import (
 	"strconv"
 	"sync"
 	"time"
-	
+
+	"forum/internal/models"
 
 	_ "github.com/joho/godotenv/autoload"
 	_ "github.com/mattn/go-sqlite3"
-	"forum/internal/models"
 )
 
 // Service represents a service that interacts with a database.
@@ -22,10 +22,12 @@ type Service interface {
 	Health() map[string]string
 	Close() error
 	InitDB() error
+	GetDB() *sql.DB
 
 	CreateUser(email, username, password, firstName, surname, middleName string) error
 	GetUserByEmail(email string) (*models.User, error)
 	GetUserByID(id string) (*models.User, error)
+	UpdateUserBio(userID, bio string) error
 
 	// Post-related methods
 	CreatePost(userID string, title, content string, categoryIDs []int) (int, error)
@@ -121,4 +123,9 @@ func (s *service) Health() map[string]string {
 func (s *service) Close() error {
 	log.Printf("Disconnected from database: %s", dburl)
 	return s.db.Close()
+}
+
+// GetDB returns the underlying *sql.DB connection.
+func (s *service) GetDB() *sql.DB {
+	return s.db
 }

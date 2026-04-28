@@ -1,26 +1,19 @@
 package server
 
 import (
-	"database/sql"
 	"encoding/json"
-	"forum/internal/handlers"
 	"log"
 	"net/http"
-	"reflect"
+
+	"forum/internal/handlers"
 )
 
 func (s *Server) RegisterRoutes() http.Handler {
 	h := handlers.NewHandler(s.db)
 	mux := http.NewServeMux()
 
-	// Get the raw *sql.DB from the service via reflection since it's a private field
-	// and we cannot modify the database.Service interface or the service struct.
-	var db *sql.DB
-	val := reflect.ValueOf(s.db).Elem()
-	dbField := val.FieldByName("db")
-	if dbField.IsValid() {
-		db = dbField.Interface().(*sql.DB)
-	}
+	// Get the raw *sql.DB from the service
+	db := s.db.GetDB()
 
 	authH := handlers.NewAuthHandler(db)
 
@@ -50,6 +43,8 @@ func (s *Server) RegisterRoutes() http.Handler {
 	mux.Handle("/comments/create", protected(h.CreateCommentHandler))
 	mux.Handle("/reactions/post", protected(h.ReactionHandler))
 	mux.Handle("/reactions/comment", protected(h.ReactionHandler))
+	mux.Handle("/profile", protected(h.ProfileHandler))
+	mux.Handle("/profile/update-bio", protected(h.UpdateBioHandler))
 
 	// Static files
 	mux.Handle("/static/", http.StripPrefix("/static/", http.FileServer(http.Dir("ui/static"))))
