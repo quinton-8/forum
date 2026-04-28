@@ -51,3 +51,43 @@ func (h *Handler) PostDetailHandler(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "application/json")
     json.NewEncoder(w).Encode(post)
 }
+
+
+func (h *Handler) CreatePostHandler(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPost {
+		http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
+		return
+	}
+
+	// Extract user from context (populated by AuthMiddleware)
+	user, ok:= r.Context().Value(models.UserContextKey).(*models.User)
+	if !ok {
+		http.Error(w, "Unauthorized",http.StatusUnauthorized)
+		return
+	}
+
+	title := r.FormValue("title")
+	content := r.FormValue("content")
+   	categoryIDsStr := r.Form["categories"] // Multiple categories allowed
+
+	if title == "" || content == "" || len(categoryIDsStr) == 0 {
+		http.Error(w, "Title, content, and at least one category are required", http.StatusBadRequest)
+		return
+	}
+
+	var categoryIDs []int
+	for _, idStr := range categoryIDsStr {
+		if id, err := strconv.Atoi(idStr); err == nil {
+			categoryIDs = append(categoryIDs, id)
+		}
+	}
+
+	//Note:when creating the function in the service interface, define userID as a string for correct UUID
+	_, err := h.db.CreatePost(user.ID, title, content, categoryIDs)
+	if err != nil {
+		http.Error(w, "Failed to create post", http.StatusInternalServerError)
+		return
+	}
+	
+	http.Redirect(w, r, "/", http.StatusSeeOther)
+}
