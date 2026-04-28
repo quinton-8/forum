@@ -17,7 +17,6 @@ func TestHandler(t *testing.T) {
 	}
 
 	if resp.StatusCode != http.StatusOK {
-		t.Errorf("expected status 200, got %d")
+		t.Errorf("expected status 200, got %d", resp.StatusCode)
 	}
-	
 }

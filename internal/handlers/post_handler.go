@@ -113,7 +113,7 @@ func (h *Handler) CreateCommentHandler(w http.ResponseWriter, r *http.Request) {
 	}
 
 	http.Redirect(w, r, "/posts/"+strconv.Itoa(postID), http.StatusSeeOther)
-	return
+	//return
 }
 
 func (h *Handler) ReactionHandler(w http.ResponseWriter, r *http.Request) {
