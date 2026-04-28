@@ -47,3 +47,36 @@ func TestHomeHandler(t *testing.T) {
 		t.Errorf("expected status 200, got %d", rr.Code)
 	}
 }
+
+func TestPostDetailHandler(t *testing.T) {
+       mock := &mockStore{
+             getPostByIDFn: func(id int) (*models.Post, error) {
+                 if id == 1 {
+                     return &models.Post{ID: 1, Title: "Specific Post"}, nil
+                 }
+                 return nil, nil // Simulate Not Found
+             },
+         }
+        h := &Handler{db: mock}
+   
+        t.Run("Success", func(t *testing.T) {
+            req := httptest.NewRequest("GET", "/posts/1", nil)
+            rr := httptest.NewRecorder()
+            h.PostDetailHandler(rr, req)
+   
+            if rr.Code != http.StatusOK {
+                t.Errorf("expected 200, got %d", rr.Code)
+            }
+        })
+   
+        t.Run("NotFound", func(t *testing.T) {
+            req := httptest.NewRequest("GET", "/posts/999", nil)
+            rr := httptest.NewRecorder()
+            h.PostDetailHandler(rr, req)
+   
+            if rr.Code != http.StatusNotFound {
+                t.Errorf("expected 404, got %d", rr.Code)
+            }
+   })
+}
+
