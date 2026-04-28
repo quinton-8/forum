@@ -11,31 +11,21 @@
     <h1 class="page-title">Signin</h1>
     <h2 class="app-name">forum</h2>
 
-    <div class="auth-card">
-        
-        <div class="input-group">
-            <div class="input-tab-label">user name</div>
-            <input type="text" class="input-field">
-        </div>
-
-        <div class="input-group">
-            <div class="input-tab-label">Email</div>
-            <input type="email" class="input-field">
-        </div>
-
-        <div class="input-group">
-            <div class="input-tab-label">Password</div>
-            <input type="password" class="input-field">
-        </div>
-
-        <button class="btn-submit">SUBMIT</button>
-
-        <div class="footer-actions">
-            <button class="btn-footer">Sign in With Google</button>
-            <button class="btn-footer">Do not have an account</button>
-        </div>
-        
+<form class="auth-card" action="/login" method="POST">
+    <div class="input-group">
+        <div class="input-tab-label">Email</div>
+        <input type="email" name="email" class="input-field" required>
     </div>
+    <div class="input-group">
+        <div class="input-tab-label">Password</div>
+        <input type="password" name="password" class="input-field" required>
+    </div>
+    <button type="submit" class="btn-submit">SUBMIT</button>
+
+    <div class="footer-actions">
+        <a href="/register" class="btn-footer" style="text-decoration: none;">Don't have an account? Sign up</a>
+    </div>
+    </form>
   </div>
 </body>
 </html>

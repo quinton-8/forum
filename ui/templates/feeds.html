@@ -46,43 +46,37 @@
             </aside>
 
             <main class="feeds-main">
-                
+                {{range .}}
                 <article class="feed-card">
                     <div class="feed-card-header">
-                        <div class="user-name-tab">User Name</div>
+                        <div class="user-name-tab">{{.Username}}</div>
                     </div>
-                    <div class="feed-card-body">
-                        </div>
+                    <div class="feed-card-body" style="padding-top: 15px;">
+                        <a href="/posts/{{.ID}}" style="text-decoration: none; color: inherit;">
+                            <h3 style="margin-top: 0;">{{.Title}}</h3>
+                            <p>{{.Content}}</p>
+                        </a>
+                    </div>
                     <div class="feed-card-footer">
-                        <button class="reaction-btn like-btn">
-                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3zM7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"></path></svg>
-                        </button>
-                        <button class="reaction-btn dislike-btn">
-                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 15v4a3 3 0 0 0 3 3l4-9V2H5.72a2 2 0 0 0-2 1.7l-1.38 9a2 2 0 0 0 2 2.3zm7-13h2.67A2.31 2.31 0 0 1 22 4v7a2.31 2.31 0 0 1-2.33 2H17"></path></svg>
-                        </button>
+                        <form action="/reactions/post" method="POST" style="display:inline;">
+                            <input type="hidden" name="post_id" value="{{.ID}}">
+                            <input type="hidden" name="type" value="like">
+                            <button type="submit" class="reaction-btn like-btn">
+                                👍 {{.Likes}}
+                            </button>
+                        </form>
+                        <form action="/reactions/post" method="POST" style="display:inline;">
+                            <input type="hidden" name="post_id" value="{{.ID}}">
+                            <input type="hidden" name="type" value="dislike">
+                            <button type="submit" class="reaction-btn dislike-btn">
+                                👎 {{.Dislikes}}
+                            </button>
+                        </form>
                     </div>
                 </article>
-
-                <article class="feed-card">
-                    <div class="feed-card-header">
-                        <div class="user-name-tab">User Name</div>
-                    </div>
-                    <div class="feed-card-body">
-                        </div>
-                    <div class="feed-card-footer">
-                        <button class="reaction-btn like-btn">
-                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3zM7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"></path></svg>
-                        </button>
-                        <button class="reaction-btn dislike-btn">
-                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 15v4a3 3 0 0 0 3 3l4-9V2H5.72a2 2 0 0 0-2 1.7l-1.38 9a2 2 0 0 0 2 2.3zm7-13h2.67A2.31 2.31 0 0 1 22 4v7a2.31 2.31 0 0 1-2.33 2H17"></path></svg>
-                        </button>
-                    </div>
-                </article>
-
-                <div class="load-more-container">
-                    <button class="btn-load-more">Mine Posts</button>
-                </div>
-
+                {{else}}
+                    <p style="text-align: center; color: #777;">No posts yet. Be the first to post!</p>
+                {{end}}
             </main>
         </div>
     </div>

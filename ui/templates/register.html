@@ -10,44 +10,30 @@
     <h1 class="page-title">Signup</h1>
     <h2 class="app-name">forum</h2>
 
-    <div class="auth-card">
+    <form class="auth-card" action="/register" method="POST">
         
         <div class="input-group">
-            <div class="input-tab-label">First name</div>
-            <input type="text" class="input-field">
-        </div>
-
-        <div class="input-group">
-            <div class="input-tab-label">Surname</div>
-            <input type="text" class="input-field">
-        </div>
-
-        <div class="input-group">
-            <div class="input-tab-label">Middle Name</div>
-            <input type="text" class="input-field">
+            <div class="input-tab-label">Username</div>
+            <input type="text" name="username" class="input-field" required>
         </div>
 
         <div class="input-group">
             <div class="input-tab-label">Email</div>
-            <input type="email" class="input-field">
+            <input type="email" name="email" class="input-field" required>
         </div>
 
         <div class="input-group">
             <div class="input-tab-label">Password</div>
-            <input type="password" class="input-field">
+            <input type="password" name="password" class="input-field" required>
         </div>
 
-        <div class="input-group">
-            <div class="input-tab-label">Password</div>
-            <input type="password" class="input-field">
-        </div>
-
-        <button class="btn-submit">SUBMIT</button>
+        <button type="submit" class="btn-submit">SUBMIT</button>
 
         <div class="footer-actions">
-            <button class="btn-footer">Sign in With Google</button>
-            <button class="btn-footer">Already have an account</button>
+            <a href="/login" class="btn-footer" style="text-decoration: none;">Already have an account? Log in</a>
         </div>
+        
+    </form>
         
     </div>
   </div>

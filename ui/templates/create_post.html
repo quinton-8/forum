@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <title>Create Post Preview</title>
-    <link rel="stylesheet" href="../static/css/style.css">
+    <link rel="stylesheet" href="/static/css/style.css">
   </head>
   <body>
     <main class="create-post-preview-page">
@@ -23,61 +23,28 @@
           </div>
         </header>
 
-        <form class="create-post-form-card">
+       <form class="create-post-form-card" action="/posts/create" method="POST">
           <div class="create-post-main">
             <section class="create-post-editor">
               <label class="create-post-label" for="postTitle">Post title</label>
-              <input
-                class="create-post-title-input"
-                id="postTitle"
-                type="text"
-                placeholder="Write a clear title for your post"
-              >
+              <input class="create-post-title-input" id="postTitle" name="title" type="text" placeholder="Write a clear title for your post" required>
 
               <label class="create-post-label" for="postBody">Post content</label>
-              <textarea
-                class="create-post-body-input"
-                id="postBody"
-                placeholder="What would you like to share today?"
-              ></textarea>
+              <textarea class="create-post-body-input" id="postBody" name="content" placeholder="What would you like to share today?" required></textarea>
             </section>
 
             <aside class="create-post-sidepanel">
               <div class="create-category-card">
                 <h2 class="create-category-title">Choose Categories</h2>
-                <p class="create-category-copy">Pick the topics that match your post best.</p>
-
                 <div class="create-category-grid">
-                  <label class="create-category-chip">
-                    <input type="checkbox">
-                    <span>Technology</span>
-                  </label>
-                  <label class="create-category-chip">
-                    <input type="checkbox">
-                    <span>Design</span>
-                  </label>
-                  <label class="create-category-chip">
-                    <input type="checkbox">
-                    <span>Gaming</span>
-                  </label>
-                  <label class="create-category-chip">
-                    <input type="checkbox">
-                    <span>Science</span>
-                  </label>
-                  <label class="create-category-chip">
-                    <input type="checkbox">
-                    <span>Business</span>
-                  </label>
-                  <label class="create-category-chip">
-                    <input type="checkbox">
-                    <span>General</span>
-                  </label>
+                  <label class="create-category-chip"><input type="checkbox" name="categories" value="1"><span>Technology</span></label>
+                  <label class="create-category-chip"><input type="checkbox" name="categories" value="2"><span>Sports</span></label>
+                  <label class="create-category-chip"><input type="checkbox" name="categories" value="3"><span>Gaming</span></label>
+                  <label class="create-category-chip"><input type="checkbox" name="categories" value="4"><span>Science</span></label>
+                  <label class="create-category-chip"><input type="checkbox" name="categories" value="5"><span>Music</span></label>
+                  <label class="create-category-chip"><input type="checkbox" name="categories" value="6"><span>Movies</span></label>
+                  <label class="create-category-chip"><input type="checkbox" name="categories" value="7"><span>General</span></label>
                 </div>
-              </div>
-
-              <div class="create-post-note">
-                <h3>Posting Tip</h3>
-                <p>Good posts are easier to read when the title is specific and the body gets to the point quickly.</p>
               </div>
             </aside>
           </div>
