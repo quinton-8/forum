@@ -25,9 +25,24 @@ func (m *mockStore) GetAllPosts() ([]models.Post, error) {
 func (m *mockStore) GetPostByID(id int) (*models.Post, error) {
 	return m.getPostByIDFn(id)
 }
-func (m *mockStore) CreatPost(user string, title, content string, categories []int) (int, error) {
+func (m *mockStore) CreatePost(user string, title, content string, categories []int) (int, error) {
 	return m.createPostFn(user, title, content, categories)
 }
+
+func (m *mockStore) GetPostsByUserID(userID string) ([]models.Post, error) { return nil, nil }
+func (m *mockStore) GetPostsByCategory(categoryID int) ([]models.Post, error) { return nil, nil }
+func (m *mockStore) GetLikedPostsByUserID(userID string) ([]models.Post, error) { return nil, nil }
+func (m *mockStore) GetAllCategories() ([]models.Category, error) { return nil, nil }
+func (m *mockStore) CreateComment(postID int, userID string, content string) error { return nil }
+func (m *mockStore) GetCommentsByPostID(postID int) ([]models.Comment, error) { return nil, nil }
+func (m *mockStore) ToggleCommentReaction(commentID int, userID string, reactionType string) error { return nil }
+func (m *mockStore) Health() map[string]string { return nil }
+func (m *mockStore) Close() error { return nil }
+func (m *mockStore) InitDB() error { return nil }
+func (m *mockStore) CreateUser(email, username, password, firstName, surname, middleName string) error { return nil }
+func (m *mockStore) GetUserByEmail(email string) (*models.User, error) { return nil, nil }
+func (m *mockStore) GetUserByID(id string) (*models.User, error) { return nil, nil }
+
 func (m *mockStore) TogglePostReaction(postID int, userId string, reactiontype string) error {
 	return m.togglePostReactionFn(postID, userId, reactiontype)
 }
