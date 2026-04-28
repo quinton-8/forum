@@ -32,7 +32,8 @@ type Post struct {
 	Username   string
 	Title      string
 	Content    string
-	Categories []Category
+	Categories []string
+	Comments   []Comment
 	Likes      int
 	Dislikes   int
 	CreatedAt  time.Time

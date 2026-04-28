@@ -21,10 +21,28 @@ import (
 type Service interface {
 	Health() map[string]string
 	Close() error
+	InitDB() error
 
 	CreateUser(email, username, password, firstName, surname, middleName string) error
-    GetUserByEmail(email string) (*models.User, error)
-    GetUserByID(id string) (*models.User, error)
+	GetUserByEmail(email string) (*models.User, error)
+	GetUserByID(id string) (*models.User, error)
+
+	// Post-related methods
+	CreatePost(userID string, title, content string, categoryIDs []int) (int, error)
+	GetAllPosts() ([]models.Post, error)
+	GetPostByID(id int) (*models.Post, error)
+	GetPostsByUserID(userID string) ([]models.Post, error)
+	GetPostsByCategory(categoryID int) ([]models.Post, error)
+	GetLikedPostsByUserID(userID string) ([]models.Post, error)
+	GetAllCategories() ([]models.Category, error)
+
+	// Comment-related methods
+	CreateComment(postID int, userID string, content string) error
+	GetCommentsByPostID(postID int) ([]models.Comment, error)
+
+	// Reaction-related methods
+	TogglePostReaction(postID int, userID string, reactionType string) error
+	ToggleCommentReaction(commentID int, userID string, reactionType string) error
 }
 
 type service struct {
