@@ -55,6 +55,9 @@ func (s *Server) RegisterRoutes() http.Handler {
 	mux.Handle("/static/", http.StripPrefix("/static/", http.FileServer(http.Dir("ui/static"))))
 
 	mux.HandleFunc("/health", s.healthHandler)
+	// mux.HandleFunc("/register", s.authHandler.Register)
+	// mux.HandleFunc("/login", s.authHandler.Login)
+	// mux.HandleFunc("/logout", s.authHandler.Logout)
 
 	// Wrap the mux with CORS middleware
 	return s.corsMiddleware(mux)

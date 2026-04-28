@@ -1,88 +1,73 @@
 package database
 
 import (
-	"crypto/rand"
 	"database/sql"
-	"encoding/hex"
+	"fmt"
+
 	"forum/internal/models"
-	"time"
+
+	"github.com/google/uuid"
+	"golang.org/x/crypto/bcrypt"
 )
 
-func (s *service) CreateUser(email, username, password string) error {
-	query := `INSERT INTO users (email, username, password) VALUES (?, ?, ?)`
-	_, err := s.db.Exec(query, email, username, password)
-	return err
+func (s *service) CreateUser(email, username, password, firstName, surname, middleName string) error {
+	var exists int
+
+	s.db.QueryRow(`SELECT COUNT(*) FROM users WHERE email = ?`, email).Scan(&exists)
+	if exists > 0 {
+		return fmt.Errorf("email already registered")
+	}
+
+	s.db.QueryRow(`SELECT COUNT(*) FROM users WHERE username = ?`, username).Scan(&exists)
+	if exists > 0 {
+		return fmt.Errorf("username already taken")
+	}
+
+	hash, err := bcrypt.GenerateFromPassword([]byte(password), bcrypt.DefaultCost)
+	if err != nil {
+		return fmt.Errorf("failed to hash password: %w", err)
+	}
+
+	userID := uuid.NewString()
+	_, err = s.db.Exec(
+    `INSERT INTO users (id, first_name, surname, middle_name, email, username, password) VALUES (?, ?, ?, ?, ?, ?, ?)`,
+    userID, firstName, surname, middleName, email, username, string(hash),
+	)
+	if err != nil {
+		return fmt.Errorf("failed to create user: %w", err)
+	}
+
+	return nil
 }
 
 func (s *service) GetUserByEmail(email string) (*models.User, error) {
-	query := `SELECT id, email, username, password, created_at FROM users WHERE email = ?`
 	var user models.User
-	err := s.db.QueryRow(query, email).Scan(&user.ID, &user.Email, &user.Username, &user.Password, &user.CreatedAt)
+	err := s.db.QueryRow(
+		`SELECT id, email, username, password, created_at FROM users WHERE email = ?`, email,
+	).Scan(&user.ID, &user.Email, &user.Username, &user.Password, &user.CreatedAt)
+
 	if err == sql.ErrNoRows {
-		return nil, nil
+		return nil, fmt.Errorf("user not found")
 	}
 	if err != nil {
-		return nil, err
+		return nil, fmt.Errorf("failed to get user: %w", err)
 	}
+
 	return &user, nil
 }
 
-func (s *service) GetUserByID(id int) (*models.User, error) {
-	query := `SELECT id, email, username, password, created_at FROM users WHERE id = ?`
+func (s *service) GetUserByID(id string) (*models.User, error) {
 	var user models.User
-	err := s.db.QueryRow(query, id).Scan(&user.ID, &user.Email, &user.Username, &user.Password, &user.CreatedAt)
+	err := s.db.QueryRow(
+		`SELECT id, email, username, created_at FROM users WHERE id = ?`, id,
+	).Scan(&user.ID, &user.Email, &user.Username, &user.CreatedAt)
+
 	if err == sql.ErrNoRows {
-		return nil, nil
+		return nil, fmt.Errorf("user not found")
 	}
 	if err != nil {
-		return nil, err
+		return nil, fmt.Errorf("failed to get user: %w", err)
 	}
+
 	return &user, nil
-}
-
-func (s *service) CreateSession(userID int, expiresAt time.Time) (string, error) {
-	sessionID, err := generateSessionID()
-	if err != nil {
-		return "", err
-	}
-	query := `INSERT INTO sessions (id, user_id, expires_at) VALUES (?, ?, ?)`
-	_, err = s.db.Exec(query, sessionID, userID, expiresAt)
-	if err != nil {
-		return "", err
-	}
-	return sessionID, nil
-}
-
-func (s *service) GetSession(sessionID string) (*models.Session, error) {
-	query := `SELECT id, user_id, expires_at FROM sessions WHERE id = ?`
-	var session models.Session
-	err := s.db.QueryRow(query, sessionID).Scan(&session.ID, &session.UserID, &session.ExpiresAt)
-	if err == sql.ErrNoRows {
-		return nil, nil
-	}
-	if err != nil {
-		return nil, err
-	}
-	return &session, nil
-}
-
-func (s *service) DeleteSession(sessionID string) error {
-	query := `DELETE FROM sessions WHERE id = ?`
-	_, err := s.db.Exec(query, sessionID)
-	return err
-}
-
-func (s *service) DeleteUserSessions(userID int) error {
-	query := `DELETE FROM sessions WHERE user_id = ?`
-	_, err := s.db.Exec(query, userID)
-	return err
-}
-
-func generateSessionID() (string, error) {
-	b := make([]byte, 16)
-	_, err := rand.Read(b)
-	if err != nil {
-		return "", err
-	}
-	return hex.EncodeToString(b), nil
 }
