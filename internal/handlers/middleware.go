@@ -1,20 +1,16 @@
 package handlers
 
 import (
-	"forum/internal/models"
+	"database/sql"
 	"net/http"
+
+	"forum/internal/auth"
 )
 
-//AuthRequired ensures that only the authenticated users can access the wrapped handler .
+func SessionMiddleware(db *sql.DB, next http.Handler) http.Handler {
+	return auth.Load(db, next)
+}
 
-//it redirects unauthenticated users to the login page
-func AuthRequired(next http.HandlerFunc) http.HandlerFunc {
-	return func(w http.ResponseWriter, r *http.Request) {
-		user, ok := r.Context().Value(models.UserContextKey)
-		if !ok || user == nil {
-			http.Redirect(w, r, "/login", http.StatusSeeOther)
-			return 
-		}
-		next.ServeHTTP(w, r)
-	}
+func RequireAuth(next http.HandlerFunc) http.HandlerFunc {
+	return auth.Require(next)
 }
