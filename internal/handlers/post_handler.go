@@ -141,3 +141,31 @@ func (h *Handler) ReactionHandler(w http.ResponseWriter, r *http.Request) {
 	// Redirect back to the page the user was on
 	http.Redirect(w, r, r.Header.Get("Referer"), http.StatusSeeOther)
 }
+
+func (h *Handler) FilterHandler(w http.ResponseWriter, r *http.Request) {
+	by := r.URL.Query().Get("by")
+	var posts []models.Post
+	var err error
+
+	switch by {
+		case "myposts":
+		user := r.Context().Value(models.UserContextKey).(*models.User)
+			posts, err = h.db.GetPostsByUserID(user.ID)
+		case "liked": 
+		user := r.Context().Value(models.UserContextKey).(*models.User)
+		posts, err = h.db.GetLikedPostsByUserID(user.ID)
+		case "category":
+			catID, _ := strconv.Atoi(r.URL.Query().Get("id"))
+			posts, err = h.db.GetPostsByCategory(catID)
+		default:
+	    posts, err = h.db.GetAllPosts()
+	}
+
+	if err != nil {
+		http.Error(w, "Filtering failed", http.StatusInternalServerError)
+		return
+	}
+
+	w.Header().Set("Content-Type", "application/json")
+	json.NewEncoder(w).Encode(posts)
+}
