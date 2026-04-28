@@ -14,3 +14,4 @@ func SessionMiddleware(db *sql.DB, next http.Handler) http.Handler {
 func RequireAuth(next http.HandlerFunc) http.HandlerFunc {
 	return auth.Require(next)
 }
+

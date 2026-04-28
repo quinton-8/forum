@@ -10,6 +10,7 @@ import (
 	"strconv"
 	"sync"
 	"time"
+	
 
 	_ "github.com/joho/godotenv/autoload"
 	_ "github.com/mattn/go-sqlite3"
@@ -18,10 +19,7 @@ import (
 
 // Service represents a service that interacts with a database.
 type Service interface {
-	// Health returns a map of health status information.
 	Health() map[string]string
-
-	// Close terminates the database connection.
 	Close() error
 
 	CreateUser(email, username, password, firstName, surname, middleName string) error
