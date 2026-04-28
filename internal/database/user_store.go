@@ -10,7 +10,7 @@ import (
 	"golang.org/x/crypto/bcrypt"
 )
 
-func (s *service) CreateUser(email, username, password string) error {
+func (s *service) CreateUser(email, username, password, firstName, surname, middleName string) error {
 	var exists int
 
 	s.db.QueryRow(`SELECT COUNT(*) FROM users WHERE email = ?`, email).Scan(&exists)
@@ -30,8 +30,8 @@ func (s *service) CreateUser(email, username, password string) error {
 
 	userID := uuid.NewString()
 	_, err = s.db.Exec(
-		`INSERT INTO users (id, email, username, password) VALUES (?, ?, ?, ?)`,
-		userID, email, username, string(hash),
+    `INSERT INTO users (id, first_name, surname, middle_name, email, username, password) VALUES (?, ?, ?, ?, ?, ?, ?)`,
+    userID, firstName, surname, middleName, email, username, string(hash),
 	)
 	if err != nil {
 		return fmt.Errorf("failed to create user: %w", err)

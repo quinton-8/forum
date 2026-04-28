@@ -24,7 +24,7 @@ type Service interface {
 	// Close terminates the database connection.
 	Close() error
 
-	CreateUser(email, username, password string) error
+	CreateUser(email, username, password, firstName, surname, middleName string) error
     GetUserByEmail(email string) (*models.User, error)
     GetUserByID(id string) (*models.User, error)
 }
