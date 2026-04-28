@@ -88,3 +88,9 @@ func seed(db *sql.DB) error {
 	}
 	return nil
 }
+func (s *service) InitDB() error {
+	if err := migrate(s.db); err != nil {
+		return err
+	}
+	return seed(s.db)
+}
