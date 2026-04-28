@@ -91,3 +91,28 @@ func (h *Handler) CreatePostHandler(w http.ResponseWriter, r *http.Request) {
 	
 	http.Redirect(w, r, "/", http.StatusSeeOther)
 }
+
+func  (h *Handler) CreateCommentHandler(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPost {
+		http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
+		return
+	}
+
+	user := r.Context().Value(models.UserContextKey).(*models.User)
+	postID, _ := strconv.Atoi(r.FormValue("post_id"))
+	content := r.FormValue("content")
+
+	if postID <= 0 || content == "" {
+		http.Error(w, "Post ID and content are required", http.StatusBadRequest)
+		return
+	}
+
+	err := h.db.CreateComment(postID, user.ID, content)
+	if err != nil {
+		http.Error(w, "Failed to create comment", http.StatusInternalServerError)
+		return
+	}
+
+	http.Redirect(w, r, "/posts/"+strconv.Itoa(postID), http.StatusSeeOther)
+	return
+}
