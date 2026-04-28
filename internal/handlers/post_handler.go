@@ -9,35 +9,41 @@ import (
 )
 
 func (h *Handler) HomeHandler(w http.ResponseWriter, r *http.Request) {
+	//ensure we only handle the exact root path
 	if r.URL.Path != "/" {
 		http.NotFound(w, r)
 		return
 	}
 
+	//fetch all posts from the database
 	posts, err := h.db.GetAllPosts()
 	if err != nil {
-		http.Error(w, "Internal server error", http.StatusInternalServerError)
+		http.Error(w, "Failed to retrieve posts", http.StatusInternalServerError)
 		return
 	}
 
+	//the frontend expects JSON for the feed(or template rendering)
 	w.Header().Set("Content-Type", "application/json")
 	json.NewEncoder(w).Encode(posts)
 }
 
 func (h *Handler) PostDetailHandler(w http.ResponseWriter, r *http.Request) {
+	//extract ID from path
 	idStr := strings.TrimPrefix(r.URL.Path, "/posts/")
+	idStr = strings.TrimPrefix(idStr, "comments") //handle extra route segments if present
+
+	if idStr == "" {
+		idStr = r.URL.Query().Get("id")
+	}
+
 	id, err := strconv.Atoi(idStr)
-	if err != nil {
+	if err != nil || id <= 0 {
 		http.NotFound(w, r)
 		return
 	}
 
 	post, err := h.db.GetPostByID(id)
-	if err != nil {
-		http.Error(w, "Internal server error", http.StatusInternalServerError)
-		return
-	}
-	if post == nil {
+	if post == nil || err != nil {
 		http.NotFound(w, r)
 		return
 	}
@@ -47,38 +53,35 @@ func (h *Handler) PostDetailHandler(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *Handler) CreatePostHandler(w http.ResponseWriter, r *http.Request) {
-	if r.Method == http.MethodGet {
-		return
-	}
-
 	if r.Method != http.MethodPost {
-		http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
+		http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
 		return
 	}
 
-	user := r.Context().Value(models.UserContextKey).(*models.User)
+	// Extract user from context (populated by AuthMiddleware)
+	user, ok := r.Context().Value(models.UserContextKey).(*models.User)
+	if !ok {
+		http.Error(w, "Unauthorized", http.StatusUnauthorized)
+		return
+	}
+
 	title := r.FormValue("title")
 	content := r.FormValue("content")
-	categoryIDsStr := r.Form["categories"]
+	categoryIDsStr := r.Form["categories"] // Multiple categories allowed
 
-	if title == "" || content == "" {
-		http.Error(w, "Title and content are required", http.StatusBadRequest)
-		return
-	}
-
-	if len(categoryIDsStr) == 0 {
-		http.Error(w, "At least one category is required", http.StatusBadRequest)
+	if title == "" || content == "" || len(categoryIDsStr) == 0 {
+		http.Error(w, "Title, content, and at least one category are required", http.StatusBadRequest)
 		return
 	}
 
 	var categoryIDs []int
 	for _, idStr := range categoryIDsStr {
-		id, _ := strconv.Atoi(idStr)
-		if id > 0 {
+		if id, err := strconv.Atoi(idStr); err == nil {
 			categoryIDs = append(categoryIDs, id)
 		}
 	}
 
+	//Note:when creating the function in the service interface, define userID as a string for correct UUID
 	_, err := h.db.CreatePost(user.ID, title, content, categoryIDs)
 	if err != nil {
 		http.Error(w, "Failed to create post", http.StatusInternalServerError)
@@ -95,80 +98,48 @@ func (h *Handler) CreateCommentHandler(w http.ResponseWriter, r *http.Request) {
 	}
 
 	user := r.Context().Value(models.UserContextKey).(*models.User)
-	postIDStr := r.FormValue("post_id")
+	postID, _ := strconv.Atoi(r.FormValue("post_id"))
 	content := r.FormValue("content")
 
-	postID, err := strconv.Atoi(postIDStr)
-	if err != nil {
-		http.Error(w, "Invalid post ID", http.StatusBadRequest)
+	if postID <= 0 || content == "" {
+		http.Error(w, "Post ID and content are required", http.StatusBadRequest)
 		return
 	}
 
-	post, err := h.db.GetPostByID(postID)
-	if err != nil {
-		http.Error(w, "Internal server error", http.StatusInternalServerError)
-		return
-	}
-	if post == nil {
-		http.NotFound(w, r)
-		return
-	}
-
-	if content == "" {
-		http.Error(w, "Content is required", http.StatusBadRequest)
-		return
-	}
-
-	err = h.db.CreateComment(postID, user.ID, content)
+	err := h.db.CreateComment(postID, user.ID, content)
 	if err != nil {
 		http.Error(w, "Failed to create comment", http.StatusInternalServerError)
 		return
 	}
 
-	http.Redirect(w, r, "/posts/"+postIDStr, http.StatusSeeOther)
+	http.Redirect(w, r, "/posts/"+strconv.Itoa(postID), http.StatusSeeOther)
+	return
 }
 
 func (h *Handler) ReactionHandler(w http.ResponseWriter, r *http.Request) {
-	if r.Method != http.MethodPost {
-		http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
-		return
-	}
-
 	user := r.Context().Value(models.UserContextKey).(*models.User)
-	reactionType := r.FormValue("type")
-	if reactionType != "like" && reactionType != "dislike" {
-		http.Error(w, "Invalid reaction type", http.StatusBadRequest)
+	reactionType := r.FormValue("type") // "like" or "dislike"
+	postID, _ := strconv.Atoi(r.FormValue("post_id"))
+
+	commentID, _ := strconv.Atoi(r.FormValue("comment_id"))
+
+	var err error
+	if postID > 0 {
+		err = h.db.TogglePostReaction(postID, user.ID, reactionType)
+	} else if commentID > 0 {
+		err = h.db.ToggleCommentReaction(commentID, user.ID, reactionType)
+	} else {
+		http.Error(w, "Target ID required", http.StatusBadRequest)
 		return
 	}
 
-	postIDStr := r.FormValue("post_id")
-	commentIDStr := r.FormValue("comment_id")
-
-	if postIDStr != "" {
-		postID, _ := strconv.Atoi(postIDStr)
-		err := h.db.TogglePostReaction(postID, user.ID, reactionType)
-		if err != nil {
-			http.Error(w, "Failed to toggle reaction", http.StatusInternalServerError)
-			return
-		}
-	} else if commentIDStr != "" {
-		commentID, _ := strconv.Atoi(commentIDStr)
-		err := h.db.ToggleCommentReaction(commentID, user.ID, reactionType)
-		if err != nil {
-			http.Error(w, "Failed to toggle reaction", http.StatusInternalServerError)
-			return
-		}
-	} else {
-		http.Error(w, "Post ID or Comment ID is required", http.StatusBadRequest)
+	if err != nil {
+		http.Error(w, "Operation failed", http.StatusInternalServerError)
 		return
 	}
 
-	referer := r.Header.Get("Referer")
-	if referer != "" {
-		http.Redirect(w, r, referer, http.StatusSeeOther)
-	} else {
-		http.Redirect(w, r, "/", http.StatusSeeOther)
-	}
+	// Redirect back to the page the user was on
+	http.Redirect(w, r, r.Header.Get("Referer"), http.StatusSeeOther)
 }
 
 func (h *Handler) FilterHandler(w http.ResponseWriter, r *http.Request) {
@@ -177,32 +148,21 @@ func (h *Handler) FilterHandler(w http.ResponseWriter, r *http.Request) {
 	var err error
 
 	switch by {
-	case "category":
-		idStr := r.URL.Query().Get("id")
-		id, _ := strconv.Atoi(idStr)
-		posts, err = h.db.GetPostsByCategory(id)
-	case "myposts":
-		userVal := r.Context().Value(models.UserContextKey)
-		if userVal == nil {
-			http.Redirect(w, r, "/login", http.StatusSeeOther)
-			return
-		}
-		user := userVal.(*models.User)
-		posts, err = h.db.GetPostsByUserID(user.ID)
-	case "liked":
-		userVal := r.Context().Value(models.UserContextKey)
-		if userVal == nil {
-			http.Redirect(w, r, "/login", http.StatusSeeOther)
-			return
-		}
-		user := userVal.(*models.User)
+		case "myposts":
+		user := r.Context().Value(models.UserContextKey).(*models.User)
+			posts, err = h.db.GetPostsByUserID(user.ID)
+		case "liked": 
+		user := r.Context().Value(models.UserContextKey).(*models.User)
 		posts, err = h.db.GetLikedPostsByUserID(user.ID)
-	default:
-		posts, err = h.db.GetAllPosts()
+		case "category":
+			catID, _ := strconv.Atoi(r.URL.Query().Get("id"))
+			posts, err = h.db.GetPostsByCategory(catID)
+		default:
+	    posts, err = h.db.GetAllPosts()
 	}
 
 	if err != nil {
-		http.Error(w, "Internal server error", http.StatusInternalServerError)
+		http.Error(w, "Filtering failed", http.StatusInternalServerError)
 		return
 	}
 
