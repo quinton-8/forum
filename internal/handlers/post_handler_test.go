@@ -1,19 +1,22 @@
 package handlers
 
 import (
+	"context"
 	"forum/internal/database"
 	"forum/internal/models"
 	"net/http"
 	"net/http/httptest"
+	"net/url"
+	"strings"
 	"testing"
 )
 
 type mockStore struct {
 	database.Service
-	getAllPostFn 			func() ([]models.Post, error)
-	getPostByIDFn  	 		func(id int) (*models.Post, error)
-	createPostFn    		func(userID string, title, content string, categories []int) (int, error)
-	togglePostReactionFn	func(postID int, userID string, reaction string)  error
+	getAllPostFn         func() ([]models.Post, error)
+	getPostByIDFn        func(id int) (*models.Post, error)
+	createPostFn         func(userID string, title, content string, categories []int) (int, error)
+	togglePostReactionFn func(postID int, userID string, reaction string) error
 }
 
 func (m *mockStore) GetAllPosts() ([]models.Post, error) {
@@ -32,7 +35,7 @@ func TestHomeHandler(t *testing.T) {
 	mock := &mockStore{
 		getAllPostFn: func() ([]models.Post, error) {
 			return []models.Post{
-			{ID: 1, Title: "Test Post"},
+				{ID: 1, Title: "Test Post"},
 			}, nil
 		},
 	}
@@ -49,34 +52,65 @@ func TestHomeHandler(t *testing.T) {
 }
 
 func TestPostDetailHandler(t *testing.T) {
-       mock := &mockStore{
-             getPostByIDFn: func(id int) (*models.Post, error) {
-                 if id == 1 {
-                     return &models.Post{ID: 1, Title: "Specific Post"}, nil
-                 }
-                 return nil, nil // Simulate Not Found
-             },
-         }
-        h := &Handler{db: mock}
-   
-        t.Run("Success", func(t *testing.T) {
-            req := httptest.NewRequest("GET", "/posts/1", nil)
-            rr := httptest.NewRecorder()
-            h.PostDetailHandler(rr, req)
-   
-            if rr.Code != http.StatusOK {
-                t.Errorf("expected 200, got %d", rr.Code)
-            }
-        })
-   
-        t.Run("NotFound", func(t *testing.T) {
-            req := httptest.NewRequest("GET", "/posts/999", nil)
-            rr := httptest.NewRecorder()
-            h.PostDetailHandler(rr, req)
-   
-            if rr.Code != http.StatusNotFound {
-                t.Errorf("expected 404, got %d", rr.Code)
-            }
-   })
+	mock := &mockStore{
+		getPostByIDFn: func(id int) (*models.Post, error) {
+			if id == 1 {
+				return &models.Post{ID: 1, Title: "Specific Post"}, nil
+			}
+			return nil, nil // Simulate Not Found
+		},
+	}
+	h := &Handler{db: mock}
+
+	t.Run("Success", func(t *testing.T) {
+		req := httptest.NewRequest("GET", "/posts/1", nil)
+		rr := httptest.NewRecorder()
+		h.PostDetailHandler(rr, req)
+
+		if rr.Code != http.StatusOK {
+			t.Errorf("expected 200, got %d", rr.Code)
+		}
+	})
+
+	t.Run("NotFound", func(t *testing.T) {
+		req := httptest.NewRequest("GET", "/posts/999", nil)
+		rr := httptest.NewRecorder()
+		h.PostDetailHandler(rr, req)
+
+		if rr.Code != http.StatusNotFound {
+			t.Errorf("expected 404, got %d", rr.Code)
+		}
+	})
 }
 
+func TestCreatePostHandler(t *testing.T) {
+	mock := &mockStore{
+		createPostFn: func(userID string, title, content string, cats []int) (int,
+			error) {
+			return 1, nil
+		},
+	}
+	h := &Handler{db: mock}
+
+	// Prepare form data
+	values := url.Values{}
+	values.Add("title", "New Post")
+	values.Add("content", "Some content")
+	values.Add("categories", "1")
+
+	req := httptest.NewRequest("POST", "/posts/create",
+		strings.NewReader(values.Encode()))
+	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+
+	// IMPORTANT: Inject mock user into context
+	user := &models.User{ID: "user-123"}
+	ctx := context.WithValue(req.Context(), models.UserContextKey, user)
+	req = req.WithContext(ctx)
+
+	rr := httptest.NewRecorder()
+	h.CreatePostHandler(rr, req)
+
+	if rr.Code != http.StatusSeeOther {
+		t.Errorf("expected redirect 303, got %d", rr.Code)
+	}
+}
