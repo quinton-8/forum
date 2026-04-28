@@ -24,7 +24,7 @@ func (s *service) CreatePost(userID string, title, content string, categoryIDs [
 	}
 
 	for _, catID := range categoryIDs {
-		_, err := tx.Exec(`INSERT INTO posts_categories (post_id, category_id) VALUES (?, ?)`, postID, catID)
+		_, err := tx.Exec(`INSERT INTO post_categories (post_id, category_id) VALUES (?, ?)`, postID, catID)
 		if err != nil {
 			return 0, err
 		}
@@ -94,7 +94,7 @@ func (s *service) getPostCategories(postID int) ([]string, error) {
 	query := `
 	SELECT c.name 
 	FROM categories c
-	JOIN posts_categories pc ON c.id = pc.category_id
+	JOIN post_categories pc ON c.id = pc.category_id
 	WHERE pc.post_id = ?`
 
 	rows, err := s.db.Query(query, postID)
@@ -142,7 +142,7 @@ func (s *service) GetPostsByCategory(categoryID int) ([]models.Post, error) {
 		(SELECT COUNT(*) FROM post_reactions WHERE post_id = p.id AND type = 'dislike') as dislikes
 	FROM posts p
 	JOIN users u ON p.user_id = u.id
-	JOIN posts_categories pc ON p.id = pc.post_id
+	JOIN post_categories pc ON p.id = pc.post_id
 	WHERE pc.category_id = ?
 	ORDER BY p.created_at DESC`
 
