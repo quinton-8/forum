@@ -24,9 +24,17 @@ func (h *Handler) HomeHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// the frontend expects JSON for the feed(or template rendering)
-	w.Header().Set("Content-Type", "application/json")
-	json.NewEncoder(w).Encode(posts)
+	// Parse and execute feeds.html
+	tmpl, err := template.ParseFiles("ui/templates/feeds.html")
+	if err != nil {
+		http.Error(w, "Failed to load template", http.StatusInternalServerError)
+		return
+	}
+
+	w.Header().Set("Content-Type", "text/html")
+	if err := tmpl.Execute(w, posts); err != nil {
+		http.Error(w, "Failed to render template", http.StatusInternalServerError)
+	}
 }
 
 func (h *Handler) PostDetailHandler(w http.ResponseWriter, r *http.Request) {
@@ -64,6 +72,11 @@ func (h *Handler) PostDetailHandler(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *Handler) CreatePostHandler(w http.ResponseWriter, r *http.Request) {
+	if r.Method == http.MethodGet {
+		http.ServeFile(w, r, "ui/templates/create_post.html")
+		return
+	}
+	
 	if r.Method != http.MethodPost {
 		http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
 		return
