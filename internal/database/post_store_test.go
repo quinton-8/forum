@@ -8,12 +8,10 @@ import (
 )
 
 func setupTestDB(t *testing.T) *service {
-    db, err := sql.Open("sqlite3", ":memory:")
+    db, err := sql.Open("sqlite3", "file:test.db?mode=memory&cache=shared")
     if err != nil {
         t.Fatalf("failed to open database: %v", err)
     }
-
-    db.SetMaxOpenConns(1)
 
     err = migrate(db)
     if err != nil {
