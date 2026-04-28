@@ -114,3 +114,33 @@ func TestCreatePostHandler(t *testing.T) {
 		t.Errorf("expected redirect 303, got %d", rr.Code)
 	}
 }
+
+func TestReactionHandler(t *testing.T) {
+	var capturedReaction string
+	mock := &mockStore{
+		togglePostReactionFn: func(postID int, userID string, reaction string) error {
+			capturedReaction = reaction
+			return nil
+		},
+	}
+	h := &Handler{db: mock}
+
+	values := url.Values{}
+	values.Add("post_id", "1")
+	values.Add("type", "like")
+
+	req := httptest.NewRequest("POST", "/react", strings.NewReader(values.Encode()))
+	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+
+	// Inject user
+	ctx := context.WithValue(req.Context(), models.UserContextKey, &models.User{ID: "u1"})
+	req = req.WithContext(ctx)
+
+	rr := httptest.NewRecorder()
+	h.ReactionHandler(rr, req)
+
+	if capturedReaction != "like" {
+		t.Errorf("expected reaction 'like' to be passed to DB, got %s",
+			capturedReaction)
+	}
+}
