@@ -8,11 +8,16 @@ import (
 func migrate(db *sql.DB) error {
 	schema := `
 	CREATE TABLE IF NOT EXISTS users (
-		id         TEXT PRIMARY KEY,
-		email      TEXT UNIQUE NOT NULL,
-		username   TEXT UNIQUE NOT NULL,
-		password   TEXT NOT NULL,
-		created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+    id          TEXT PRIMARY KEY,
+    first_name  TEXT NOT NULL,
+    surname     TEXT NOT NULL,
+    middle_name TEXT,
+    email       TEXT UNIQUE NOT NULL,
+    username    TEXT UNIQUE NOT NULL,
+    password    TEXT NOT NULL,
+    bio         TEXT,
+    avatar      TEXT,
+    created_at  DATETIME DEFAULT CURRENT_TIMESTAMP
 	);
 
 	CREATE TABLE IF NOT EXISTS sessions (
@@ -82,4 +87,10 @@ func seed(db *sql.DB) error {
 		}
 	}
 	return nil
+}
+func (s *service) InitDB() error {
+	if err := migrate(s.db); err != nil {
+		return err
+	}
+	return seed(s.db)
 }

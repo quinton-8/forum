@@ -2,32 +2,57 @@ package server
 
 import (
 	"encoding/json"
-	"forum/internal/handlers"
 	"log"
 	"net/http"
+
+	"forum/internal/handlers"
 )
 
 func (s *Server) RegisterRoutes() http.Handler {
 	h := handlers.NewHandler(s.db)
 	mux := http.NewServeMux()
 
+	// Get the raw *sql.DB from the service
+	db := s.db.GetDB()
+
+	authH := handlers.NewAuthHandler(db)
+
+	// Helper for session loading
+	session := func(next http.HandlerFunc) http.Handler {
+		return handlers.SessionMiddleware(db, next)
+	}
+
+	// Helper for protected routes (session + auth check)
+	protected := func(next http.HandlerFunc) http.Handler {
+		return handlers.SessionMiddleware(db, handlers.RequireAuth(next))
+	}
+
 	// Auth routes
-	mux.HandleFunc("/register", h.RegisterHandler)
-	mux.HandleFunc("/login", h.LoginHandler)
-	mux.HandleFunc("/logout", h.LogoutHandler)
+	mux.HandleFunc("/register", authH.Register)
+	mux.HandleFunc("/login", authH.Login)
+	mux.HandleFunc("/logout", authH.Logout)
 
 	// Public routes
-	mux.HandleFunc("/", h.AuthMiddleware(h.HomeHandler))
-	mux.HandleFunc("/posts/", h.AuthMiddleware(h.PostDetailHandler))
-	mux.HandleFunc("/filter", h.AuthMiddleware(h.FilterHandler))
+	mux.Handle("/", session(h.HomeHandler))
+	mux.Handle("/posts/", session(h.PostDetailHandler))
+	mux.Handle("/posts/comments", session(h.PostDetailHandler)) // Added for the comments page
+	mux.Handle("/filter", session(h.FilterHandler))
 
 	// Protected routes
-	mux.HandleFunc("/posts/create", h.AuthMiddleware(handlers.AuthRequired(h.CreatePostHandler)))
-	mux.HandleFunc("/comments/create", h.AuthMiddleware(handlers.AuthRequired(h.CreateCommentHandler)))
-	mux.HandleFunc("/reactions/post", h.AuthMiddleware(handlers.AuthRequired(h.ReactionHandler)))
-	mux.HandleFunc("/reactions/comment", h.AuthMiddleware(handlers.AuthRequired(h.ReactionHandler)))
+	mux.Handle("/posts/create", protected(h.CreatePostHandler))
+	mux.Handle("/comments/create", protected(h.CreateCommentHandler))
+	mux.Handle("/reactions/post", protected(h.ReactionHandler))
+	mux.Handle("/reactions/comment", protected(h.ReactionHandler))
+	mux.Handle("/profile", protected(h.ProfileHandler))
+	mux.Handle("/profile/update-bio", protected(h.UpdateBioHandler))
+
+	// Static files
+	mux.Handle("/static/", http.StripPrefix("/static/", http.FileServer(http.Dir("ui/static"))))
 
 	mux.HandleFunc("/health", s.healthHandler)
+	// mux.HandleFunc("/register", s.authHandler.Register)
+	// mux.HandleFunc("/login", s.authHandler.Login)
+	// mux.HandleFunc("/logout", s.authHandler.Logout)
 
 	// Wrap the mux with CORS middleware
 	return s.corsMiddleware(mux)

@@ -3,11 +3,16 @@ package models
 import "time"
 
 type User struct {
-	ID        string
-	Email     string
-	Username  string
-	Password  string
-	CreatedAt time.Time
+    ID         string
+    FirstName  string
+    Surname    string
+    MiddleName string
+    Email      string
+    Username   string
+    Password   string
+    Bio        string
+    Avatar     string
+    CreatedAt  time.Time
 }
 
 type Session struct {
@@ -27,7 +32,8 @@ type Post struct {
 	Username   string
 	Title      string
 	Content    string
-	Categories []Category
+	Categories []string
+	Comments   []Comment
 	Likes      int
 	Dislikes   int
 	CreatedAt  time.Time

@@ -11,17 +11,40 @@ import (
 	"sync"
 	"time"
 
+	"forum/internal/models"
+
 	_ "github.com/joho/godotenv/autoload"
 	_ "github.com/mattn/go-sqlite3"
 )
 
 // Service represents a service that interacts with a database.
 type Service interface {
-	// Health returns a map of health status information.
 	Health() map[string]string
-
-	// Close terminates the database connection.
 	Close() error
+	InitDB() error
+	GetDB() *sql.DB
+
+	CreateUser(email, username, password, firstName, surname, middleName string) error
+	GetUserByEmail(email string) (*models.User, error)
+	GetUserByID(id string) (*models.User, error)
+	UpdateUserBio(userID, bio string) error
+
+	// Post-related methods
+	CreatePost(userID string, title, content string, categoryIDs []int) (int, error)
+	GetAllPosts() ([]models.Post, error)
+	GetPostByID(id int) (*models.Post, error)
+	GetPostsByUserID(userID string) ([]models.Post, error)
+	GetPostsByCategory(categoryID int) ([]models.Post, error)
+	GetLikedPostsByUserID(userID string) ([]models.Post, error)
+	GetAllCategories() ([]models.Category, error)
+
+	// Comment-related methods
+	CreateComment(postID int, userID string, content string) error
+	GetCommentsByPostID(postID int) ([]models.Comment, error)
+
+	// Reaction-related methods
+	TogglePostReaction(postID int, userID string, reactionType string) error
+	ToggleCommentReaction(commentID int, userID string, reactionType string) error
 }
 
 type service struct {
@@ -100,4 +123,9 @@ func (s *service) Health() map[string]string {
 func (s *service) Close() error {
 	log.Printf("Disconnected from database: %s", dburl)
 	return s.db.Close()
+}
+
+// GetDB returns the underlying *sql.DB connection.
+func (s *service) GetDB() *sql.DB {
+	return s.db
 }

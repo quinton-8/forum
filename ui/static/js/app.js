@@ -3,6 +3,7 @@ document.addEventListener("DOMContentLoaded", function () {
   var closeButton = document.getElementById("closeCommentBox");
   var composer = document.getElementById("commentComposer");
   var backdrop = document.getElementById("commentBackdrop");
+  var submitButton = composer ? composer.querySelector(".submit-comment-button") : null;
 
   if (!openButton || !closeButton || !composer || !backdrop) {
     return;
@@ -21,6 +22,31 @@ document.addEventListener("DOMContentLoaded", function () {
   openButton.addEventListener("click", openComposer);
   closeButton.addEventListener("click", closeComposer);
   backdrop.addEventListener("click", closeComposer);
+
+  // Handle form submission
+  if (composer && submitButton) {
+    composer.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var formData = new FormData(composer);
+      
+      fetch("/comments/create", {
+        method: "POST",
+        body: formData
+      })
+      .then(function (response) {
+        if (response.ok) {
+          // Reload page to show new comment
+          window.location.reload();
+        } else {
+          alert("Failed to post comment");
+        }
+      })
+      .catch(function (error) {
+        console.error("Error:", error);
+        alert("Error posting comment");
+      });
+    });
+  }
 });
 
 document.addEventListener("DOMContentLoaded", function () {

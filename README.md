@@ -1,39 +1,116 @@
-# Project forum
+# Forum
 
-One Paragraph of project description goes here
+A web-based discussion forum application built with Go (Golang) and SQLite. This project provides a platform for users to register, create posts, categorize them, leave comments, and react (like/dislike) to posts and comments.
+
+## Features
+
+* **User Authentication:** Secure user registration and login using bcrypt for password hashing and cookie-based sessions.
+* **Post Management:** Authenticated users can create posts with titles, content, and select multiple categories.
+* **Categories:** Posts can be grouped into predefined categories (Technology, Sports, Gaming, Science, Music, Movies, General).
+* **Commenting:** Users can engage in discussions by commenting on posts.
+* **Reactions:** Users can "like" or "dislike" both posts and comments. The system supports toggling reactions.
+* **Filtering:** Posts can be filtered by:
+    * Category
+    * "My Posts" (Posts created by the logged-in user)
+    * "Liked Posts" (Posts the logged-in user has liked)
+* **Responsive UI:** A custom, neatly styled frontend using HTML, CSS (Neumorphic design elements), and vanilla JavaScript.
+* **Database:** Uses SQLite with WAL mode enabled for concurrent read/write operations and connection pooling.
+
+## Prerequisites
+
+* [Go](https://go.dev/doc/install) (Version 1.24.3 or higher recommended)
+* [Make](https://www.gnu.org/software/make/) (For using the provided Makefile)
+* [Air](https://github.com/air-verse/air) (Optional, for live reloading during development)
 
 ## Getting Started
 
-These instructions will get you a copy of the project up and running on your local machine for development and testing purposes. See deployment for notes on how to deploy the project on a live system.
+These instructions will get you a copy of the project up and running on your local machine for development and testing purposes.
 
-## MakeFile
+### Installation & Setup
 
-Run build make command with tests
-```bash
-make all
-```
+1.  **Clone the repository:**
+    ```bash
+    git clone <your-repository-url>
+    cd forum
+    ```
 
-Build the application
-```bash
-make build
-```
+2.  **Install Dependencies:**
+    The project uses Go modules. Run the following command to download dependencies:
+    ```bash
+    go mod download
+    ```
 
-Run the application
-```bash
-make run
-```
+3.  **Environment Variables:**
+    The application will run with default settings, but you can configure the port and database URL by creating a `.env` file in the root directory:
+    ```env
+    PORT=8080
+    BLUEPRINT_DB_URL=forum.db
+    ```
 
-Live reload the application:
-```bash
-make watch
-```
+### Running the Application
 
-Run the test suite:
-```bash
-make test
-```
+The project includes a `Makefile` to simplify common tasks.
 
-Clean up binary from the last build:
-```bash
-make clean
-```
+* **Run the application (Standard):**
+    ```bash
+    make run
+    ```
+    This will start the server, usually accessible at `http://localhost:8080`.
+
+* **Run with Live Reload (Development):**
+    If you are actively developing, use `air` to automatically reload the server when files change.
+    ```bash
+    make watch
+    ```
+    *(If `air` is not installed, the script will prompt you to install it).*
+
+* **Build the application:**
+    Compiles the Go code into a binary named `main`.
+    ```bash
+    make build
+    ```
+
+* **Run tests:**
+    Executes the test suite.
+    ```bash
+    make test
+    ```
+
+* **Clean build artifacts:**
+    Removes the compiled binary.
+    ```bash
+    make clean
+    ```
+
+## Project Structure
+
+* `cmd/forum/`: Contains the application entry point (`main.go`).
+* `internal/`: Contains the core application logic.
+    * `auth/`: Session management and middleware.
+    * `database/`: SQLite database setup, migrations, and query methods (`store.go`, `sqlite.go`, `post_store.go`).
+    * `handlers/`: HTTP request handlers for auth, posts, and comments.
+    * `models/`: Data structures representing Users, Posts, Comments, etc.
+    * `server/`: HTTP server configuration and route definitions.
+* `ui/`: Contains frontend assets.
+    * `templates/`: HTML templates (`.html` and `.tmpl` files).
+    * `static/`: CSS stylesheets and JavaScript files.
+
+## API / Routing Structure
+
+* **Public Routes:**
+    * `GET /`: Home page (lists all posts).
+    * `GET /posts/{id}`: View a specific post and its comments.
+    * `GET /register`: Registration page.
+    * `POST /register`: Handle user registration.
+    * `GET /login`: Login page.
+    * `POST /login`: Handle user login.
+    * `GET /filter`: Filter posts via query parameters (e.g., `?by=category&id=1`).
+    * `GET /health`: Returns database health status.
+
+* **Protected Routes (Requires Authentication):**
+    * `GET /logout`: Log out the user.
+    * `GET /posts/create`: Page to create a new post.
+    * `POST /posts/create`: Handle post creation.
+    * `POST /comments/create`: Add a comment to a post.
+    * `POST /reactions/post`: Toggle a like/dislike on a post.
+    * `POST /reactions/comment`: Toggle a like/dislike on a comment.

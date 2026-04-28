@@ -22,7 +22,7 @@ func NewAuthHandler(db *sql.DB) *AuthHandler {
 func (h *AuthHandler) Register(w http.ResponseWriter, r *http.Request) {
 	switch r.Method {
 	case http.MethodGet:
-		http.ServeFile(w, r, "ui/templates/register.page.tmpl")
+		http.ServeFile(w, r, "ui/templates/register.html")
 
 	case http.MethodPost:
 		email := r.FormValue("email")
@@ -75,7 +75,7 @@ func (h *AuthHandler) Register(w http.ResponseWriter, r *http.Request) {
 func (h *AuthHandler) Login(w http.ResponseWriter, r *http.Request) {
 	switch r.Method {
 	case http.MethodGet:
-		http.ServeFile(w, r, "ui/templates/login.page.tmpl")
+		http.ServeFile(w, r, "ui/templates/login.html")
 
 	case http.MethodPost:
 		email := r.FormValue("email")
