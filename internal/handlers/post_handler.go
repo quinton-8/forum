@@ -15,7 +15,7 @@ func (h *Handler) HomeHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	//fetch all posts from the database 
+	//fetch all posts from the database
 	posts, err := h.db.GetAllPosts()
 	if err != nil {
 		http.Error(w, "Failed to retrieve posts", http.StatusInternalServerError)
@@ -29,7 +29,7 @@ func (h *Handler) HomeHandler(w http.ResponseWriter, r *http.Request) {
 
 func (h *Handler) PostDetailHandler(w http.ResponseWriter, r *http.Request) {
 	//extract ID from path
-	idStr := strings.TrimPrefix(r.URL.Path,"/posts/")
+	idStr := strings.TrimPrefix(r.URL.Path, "/posts/")
 	idStr = strings.TrimPrefix(idStr, "comments") //handle extra route segments if present
 
 	if idStr == "" {
@@ -49,9 +49,8 @@ func (h *Handler) PostDetailHandler(w http.ResponseWriter, r *http.Request) {
 	}
 
 	w.Header().Set("Content-Type", "application/json")
-    json.NewEncoder(w).Encode(post)
+	json.NewEncoder(w).Encode(post)
 }
-
 
 func (h *Handler) CreatePostHandler(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodPost {
@@ -60,15 +59,15 @@ func (h *Handler) CreatePostHandler(w http.ResponseWriter, r *http.Request) {
 	}
 
 	// Extract user from context (populated by AuthMiddleware)
-	user, ok:= r.Context().Value(models.UserContextKey).(*models.User)
+	user, ok := r.Context().Value(models.UserContextKey).(*models.User)
 	if !ok {
-		http.Error(w, "Unauthorized",http.StatusUnauthorized)
+		http.Error(w, "Unauthorized", http.StatusUnauthorized)
 		return
 	}
 
 	title := r.FormValue("title")
 	content := r.FormValue("content")
-   	categoryIDsStr := r.Form["categories"] // Multiple categories allowed
+	categoryIDsStr := r.Form["categories"] // Multiple categories allowed
 
 	if title == "" || content == "" || len(categoryIDsStr) == 0 {
 		http.Error(w, "Title, content, and at least one category are required", http.StatusBadRequest)
@@ -88,11 +87,11 @@ func (h *Handler) CreatePostHandler(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "Failed to create post", http.StatusInternalServerError)
 		return
 	}
-	
+
 	http.Redirect(w, r, "/", http.StatusSeeOther)
 }
 
-func  (h *Handler) CreateCommentHandler(w http.ResponseWriter, r *http.Request) {
+func (h *Handler) CreateCommentHandler(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodPost {
 		http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
 		return
@@ -115,4 +114,30 @@ func  (h *Handler) CreateCommentHandler(w http.ResponseWriter, r *http.Request) 
 
 	http.Redirect(w, r, "/posts/"+strconv.Itoa(postID), http.StatusSeeOther)
 	return
+}
+
+func (h *Handler) ReactionHandler(w http.ResponseWriter, r *http.Request) {
+	user := r.Context().Value(models.UserContextKey).(*models.User)
+	reactionType := r.FormValue("type") // "like" or "dislike"
+	postID, _ := strconv.Atoi(r.FormValue("post_id"))
+
+	commentID, _ := strconv.Atoi(r.FormValue("comment_id"))
+
+	var err error
+	if postID > 0 {
+		err = h.db.TogglePostReaction(postID, user.ID, reactionType)
+	} else if commentID > 0 {
+		err = h.db.ToggleCommentReaction(commentID, user.ID, reactionType)
+	} else {
+		http.Error(w, "Target ID required", http.StatusBadRequest)
+		return
+	}
+
+	if err != nil {
+		http.Error(w, "Operation failed", http.StatusInternalServerError)
+		return
+	}
+
+	// Redirect back to the page the user was on
+	http.Redirect(w, r, r.Header.Get("Referer"), http.StatusSeeOther)
 }
