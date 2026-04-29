@@ -1,0 +1,64 @@
+{{template "base" .}}
+
+{{define "title"}}Feeds{{end}}
+
+{{define "content"}}
+    <div class="feeds-page-wrapper">
+        <div class="feeds-container">
+            <aside class="feeds-sidebar">
+                <div class="sidebar-card">
+                    {{if .User}}
+                    <a href="/filter?by=myposts" class="sidebar-btn" style="text-decoration: none; display: block; text-align: center; margin-bottom: 10px;">My Posts</a>
+                    {{end}}
+                    
+                    <div class="sidebar-section-title">Categories</div>
+                    <ul class="category-list" id="categoryList">
+                        {{range .Categories}}
+                        <li>
+                            <a href="/filter?by=category&id={{.ID}}" class="category-item" style="text-decoration: none; display: block;">{{.Name}}</a>
+                        </li>
+                        {{end}}
+                    </ul>
+
+                    {{if .User}}
+                    <a href="/filter?by=liked" class="sidebar-btn" style="text-decoration: none; display: block; text-align: center; margin-top: 10px;">Liked Posts</a>
+                    {{end}}
+                </div>
+            </aside>
+
+            <main class="feeds-main" id="feedsMain">
+                {{range .Posts}}
+                <article class="feed-card">
+                    <div class="feed-card-header">
+                        <div class="user-name-tab">{{.Username}}</div>
+                    </div>
+                    <div class="feed-card-body" style="padding-top: 15px;">
+                        <a href="/posts/{{.ID}}" style="text-decoration: none; color: inherit;">
+                            <h3 style="margin-top: 0;">{{.Title}}</h3>
+                            <p>{{.Content}}</p>
+                        </a>
+                    </div>
+                    <div class="feed-card-footer">
+                        <form action="/reactions/post" method="POST" style="display:inline;">
+                            <input type="hidden" name="post_id" value="{{.ID}}">
+                            <input type="hidden" name="type" value="like">
+                            <button type="submit" class="reaction-btn like-btn">
+                                👍 {{.Likes}}
+                            </button>
+                        </form>
+                        <form action="/reactions/post" method="POST" style="display:inline;">
+                            <input type="hidden" name="post_id" value="{{.ID}}">
+                            <input type="hidden" name="type" value="dislike">
+                            <button type="submit" class="reaction-btn dislike-btn">
+                                👎 {{.Dislikes}}
+                            </button>
+                        </form>
+                    </div>
+                </article>
+                {{else}}
+                    <p style="text-align: center; color: #777;">No posts yet. Be the first to post!</p>
+                {{end}}
+            </main>
+        </div>
+    </div>
+{{end}}

@@ -10,21 +10,17 @@ import (
 
 func (s *Server) RegisterRoutes() http.Handler {
 	h := handlers.NewHandler(s.db)
+	authH := handlers.NewAuthHandler(s.db)
 	mux := http.NewServeMux()
-
-	// Get the raw *sql.DB from the service
-	db := s.db.GetDB()
-
-	authH := handlers.NewAuthHandler(db)
 
 	// Helper for session loading
 	session := func(next http.HandlerFunc) http.Handler {
-		return handlers.SessionMiddleware(db, next)
+		return handlers.SessionMiddleware(s.db, next)
 	}
 
 	// Helper for protected routes (session + auth check)
 	protected := func(next http.HandlerFunc) http.Handler {
-		return handlers.SessionMiddleware(db, handlers.RequireAuth(next))
+		return handlers.SessionMiddleware(s.db, handlers.RequireAuth(next))
 	}
 
 	// Auth routes
@@ -35,7 +31,7 @@ func (s *Server) RegisterRoutes() http.Handler {
 	// Public routes
 	mux.Handle("/", session(h.HomeHandler))
 	mux.Handle("/posts/", session(h.PostDetailHandler))
-	mux.Handle("/posts/comments", session(h.PostDetailHandler)) // Added for the comments page
+	mux.Handle("/posts/comments", session(h.PostDetailHandler))
 	mux.Handle("/filter", session(h.FilterHandler))
 
 	// Protected routes
@@ -50,9 +46,6 @@ func (s *Server) RegisterRoutes() http.Handler {
 	mux.Handle("/static/", http.StripPrefix("/static/", http.FileServer(http.Dir("ui/static"))))
 
 	mux.HandleFunc("/health", s.healthHandler)
-	// mux.HandleFunc("/register", s.authHandler.Register)
-	// mux.HandleFunc("/login", s.authHandler.Login)
-	// mux.HandleFunc("/logout", s.authHandler.Logout)
 
 	// Wrap the mux with CORS middleware
 	return s.corsMiddleware(mux)

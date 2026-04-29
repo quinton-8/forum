@@ -1,0 +1,47 @@
+{{template "base" .}}
+
+{{define "title"}}Create Post{{end}}
+
+{{define "content"}}
+    <main class="create-post-preview-page">
+      <section class="create-post-shell">
+        <header class="create-post-header-card">
+          <div>
+            <span class="create-post-kicker">Forum</span>
+            <h1 class="create-post-title">Create Post</h1>
+            <p class="create-post-subtitle">Share a thought, question, or discussion with the community.</p>
+          </div>
+        </header>
+
+       <form class="create-post-form-card" action="/posts/create" method="POST">
+          <div class="create-post-main">
+            <section class="create-post-editor">
+              <label class="create-post-label" for="postTitle">Post title</label>
+              <input class="create-post-title-input" id="postTitle" name="title" type="text" placeholder="Write a clear title for your post" required>
+
+              <label class="create-post-label" for="postBody">Post content</label>
+              <textarea class="create-post-body-input" id="postBody" name="content" placeholder="What would you like to share today?" required></textarea>
+            </section>
+
+            <aside class="create-post-sidepanel">
+              <div class="create-category-card">
+                <h2 class="create-category-title">Choose Categories</h2>
+                <div class="create-category-grid">
+                  {{range .Categories}}
+                  <label class="create-category-chip">
+                    <input type="checkbox" name="categories" value="{{.ID}}">
+                    <span>{{.Name}}</span>
+                  </label>
+                  {{end}}
+                </div>
+              </div>
+            </aside>
+          </div>
+
+          <div class="create-post-actions">
+            <button type="submit" class="create-post-submit">Post</button>
+          </div>
+        </form>
+      </section>
+    </main>
+{{end}}

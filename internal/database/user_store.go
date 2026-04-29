@@ -3,6 +3,7 @@ package database
 import (
 	"database/sql"
 	"fmt"
+	"time"
 
 	"forum/internal/models"
 
@@ -78,4 +79,41 @@ func (s *service) UpdateUserBio(userID, bio string) error {
 		return fmt.Errorf("failed to update bio: %w", err)
 	}
 	return nil
+}
+
+func (s *service) CreateSession(userID string, expiresAt time.Time) (string, error) {
+	sessionID := uuid.NewString()
+	_, err := s.db.Exec(
+		`INSERT INTO sessions (id, user_id, expires_at) VALUES (?, ?, ?)`,
+		sessionID, userID, expiresAt,
+	)
+	if err != nil {
+		return "", fmt.Errorf("failed to create session: %w", err)
+	}
+	return sessionID, nil
+}
+
+func (s *service) GetUserBySessionID(sessionID string) (*models.User, error) {
+	query := `
+		SELECT u.id, u.first_name, u.surname, u.email, u.username, u.created_at
+		FROM sessions s
+		JOIN users u ON u.id = s.user_id
+		WHERE s.id = ? AND s.expires_at > CURRENT_TIMESTAMP
+	`
+	var u models.User
+	err := s.db.QueryRow(query, sessionID).Scan(
+		&u.ID, &u.FirstName, &u.Surname, &u.Email, &u.Username, &u.CreatedAt,
+	)
+	if err == sql.ErrNoRows {
+		return nil, nil
+	}
+	if err != nil {
+		return nil, fmt.Errorf("failed to get user by session: %w", err)
+	}
+	return &u, nil
+}
+
+func (s *service) DeleteSession(sessionID string) error {
+	_, err := s.db.Exec(`DELETE FROM sessions WHERE id = ?`, sessionID)
+	return err
 }

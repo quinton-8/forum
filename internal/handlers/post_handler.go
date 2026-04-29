@@ -1,46 +1,39 @@
 package handlers
 
 import (
-	"encoding/json"
-	"html/template"
+	"forum/internal/models"
 	"net/http"
 	"strconv"
 	"strings"
-
-	"forum/internal/models"
 )
 
 func (h *Handler) HomeHandler(w http.ResponseWriter, r *http.Request) {
-	// ensure we only handle the exact root path
 	if r.URL.Path != "/" {
 		http.NotFound(w, r)
 		return
 	}
 
-	// fetch all posts from the database
 	posts, err := h.db.GetAllPosts()
 	if err != nil {
 		http.Error(w, "Failed to retrieve posts", http.StatusInternalServerError)
 		return
 	}
 
-	// Parse and execute feeds.html
-	tmpl, err := template.ParseFiles("ui/templates/feeds.html")
+	categories, err := h.db.GetAllCategories()
 	if err != nil {
-		http.Error(w, "Failed to load template", http.StatusInternalServerError)
+		http.Error(w, "Failed to retrieve categories", http.StatusInternalServerError)
 		return
 	}
 
-	w.Header().Set("Content-Type", "text/html")
-	if err := tmpl.Execute(w, posts); err != nil {
-		http.Error(w, "Failed to render template", http.StatusInternalServerError)
-	}
+	h.Render(w, r, "home.page.tmpl", &TemplateData{
+		Posts:      posts,
+		Categories: categories,
+	})
 }
 
 func (h *Handler) PostDetailHandler(w http.ResponseWriter, r *http.Request) {
-	// extract ID from path
 	idStr := strings.TrimPrefix(r.URL.Path, "/posts/")
-	idStr = strings.TrimPrefix(idStr, "comments") // handle extra route segments if present
+	idStr = strings.TrimPrefix(idStr, "comments")
 
 	if idStr == "" {
 		idStr = r.URL.Query().Get("id")
@@ -58,31 +51,25 @@ func (h *Handler) PostDetailHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// Parse and render the comment.html template with post data
-	tmpl, err := template.ParseFiles("ui/templates/comment.html")
-	if err != nil {
-		http.Error(w, "Failed to load template", http.StatusInternalServerError)
-		return
-	}
-
-	w.Header().Set("Content-Type", "text/html")
-	if err := tmpl.Execute(w, post); err != nil {
-		http.Error(w, "Failed to render template", http.StatusInternalServerError)
-	}
+	h.Render(w, r, "comment.page.tmpl", &TemplateData{
+		Post: post,
+	})
 }
 
 func (h *Handler) CreatePostHandler(w http.ResponseWriter, r *http.Request) {
 	if r.Method == http.MethodGet {
-		http.ServeFile(w, r, "ui/templates/create_post.html")
+		categories, _ := h.db.GetAllCategories()
+		h.Render(w, r, "create_post.page.tmpl", &TemplateData{
+			Categories: categories,
+		})
 		return
 	}
-	
+
 	if r.Method != http.MethodPost {
 		http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
 		return
 	}
 
-	// Extract user from context (populated by AuthMiddleware)
 	user, ok := r.Context().Value(models.UserContextKey).(*models.User)
 	if !ok {
 		http.Error(w, "Unauthorized", http.StatusUnauthorized)
@@ -91,7 +78,7 @@ func (h *Handler) CreatePostHandler(w http.ResponseWriter, r *http.Request) {
 
 	title := r.FormValue("title")
 	content := r.FormValue("content")
-	categoryIDsStr := r.Form["categories"] // Multiple categories allowed
+	categoryIDsStr := r.Form["categories"]
 
 	if title == "" || content == "" || len(categoryIDsStr) == 0 {
 		http.Error(w, "Title, content, and at least one category are required", http.StatusBadRequest)
@@ -105,7 +92,6 @@ func (h *Handler) CreatePostHandler(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 
-	// Note:when creating the function in the service interface, define userID as a string for correct UUID
 	_, err := h.db.CreatePost(user.ID, title, content, categoryIDs)
 	if err != nil {
 		http.Error(w, "Failed to create post", http.StatusInternalServerError)
@@ -140,10 +126,14 @@ func (h *Handler) CreateCommentHandler(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *Handler) ReactionHandler(w http.ResponseWriter, r *http.Request) {
-	user := r.Context().Value(models.UserContextKey).(*models.User)
-	reactionType := r.FormValue("type") // "like" or "dislike"
-	postID, _ := strconv.Atoi(r.FormValue("post_id"))
+	if r.Method != http.MethodPost {
+		http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
+		return
+	}
 
+	user := r.Context().Value(models.UserContextKey).(*models.User)
+	reactionType := r.FormValue("type")
+	postID, _ := strconv.Atoi(r.FormValue("post_id"))
 	commentID, _ := strconv.Atoi(r.FormValue("comment_id"))
 
 	var err error
@@ -161,7 +151,6 @@ func (h *Handler) ReactionHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// Redirect back to the page the user was on
 	http.Redirect(w, r, r.Header.Get("Referer"), http.StatusSeeOther)
 }
 
@@ -170,12 +159,20 @@ func (h *Handler) FilterHandler(w http.ResponseWriter, r *http.Request) {
 	var posts []models.Post
 	var err error
 
+	user, _ := r.Context().Value(models.UserContextKey).(*models.User)
+
 	switch by {
 	case "myposts":
-		user := r.Context().Value(models.UserContextKey).(*models.User)
+		if user == nil {
+			http.Redirect(w, r, "/login", http.StatusSeeOther)
+			return
+		}
 		posts, err = h.db.GetPostsByUserID(user.ID)
 	case "liked":
-		user := r.Context().Value(models.UserContextKey).(*models.User)
+		if user == nil {
+			http.Redirect(w, r, "/login", http.StatusSeeOther)
+			return
+		}
 		posts, err = h.db.GetLikedPostsByUserID(user.ID)
 	case "category":
 		catID, _ := strconv.Atoi(r.URL.Query().Get("id"))
@@ -189,29 +186,24 @@ func (h *Handler) FilterHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	w.Header().Set("Content-Type", "application/json")
-	json.NewEncoder(w).Encode(posts)
+	categories, _ := h.db.GetAllCategories()
+
+	h.Render(w, r, "home.page.tmpl", &TemplateData{
+		Posts:      posts,
+		Categories: categories,
+	})
 }
 
 func (h *Handler) ProfileHandler(w http.ResponseWriter, r *http.Request) {
-	// Get user from context (populated by AuthMiddleware)
 	user, ok := r.Context().Value(models.UserContextKey).(*models.User)
 	if !ok {
 		http.Redirect(w, r, "/login", http.StatusSeeOther)
 		return
 	}
 
-	// Parse and render the profile.html template with user data
-	tmpl, err := template.ParseFiles("ui/templates/profile.html")
-	if err != nil {
-		http.Error(w, "Failed to load template", http.StatusInternalServerError)
-		return
-	}
-
-	w.Header().Set("Content-Type", "text/html")
-	if err := tmpl.Execute(w, user); err != nil {
-		http.Error(w, "Failed to render template", http.StatusInternalServerError)
-	}
+	h.Render(w, r, "profile.page.tmpl", &TemplateData{
+		User: user,
+	})
 }
 
 func (h *Handler) UpdateBioHandler(w http.ResponseWriter, r *http.Request) {
@@ -232,7 +224,6 @@ func (h *Handler) UpdateBioHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// Note: You'll need to add an UpdateUserBio method to the database service
 	err := h.db.UpdateUserBio(user.ID, bio)
 	if err != nil {
 		http.Error(w, "Failed to update bio", http.StatusInternalServerError)

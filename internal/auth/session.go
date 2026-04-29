@@ -2,14 +2,14 @@ package auth
 
 import (
 	"context"
-	"database/sql"
 	"net/http"
 	"time"
 
+	"forum/internal/database"
 	"forum/internal/models"
 )
 
-func Load(db *sql.DB, next http.Handler) http.Handler {
+func Load(db database.Service, next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		cookie, err := r.Cookie("session_id")
 		if err != nil {
@@ -17,8 +17,8 @@ func Load(db *sql.DB, next http.Handler) http.Handler {
 			return
 		}
 
-		user, err := getUserFromSession(db, cookie.Value)
-		if err != nil {
+		user, err := db.GetUserBySessionID(cookie.Value)
+		if err != nil || user == nil {
 			http.SetCookie(w, &http.Cookie{
 				Name:    "session_id",
 				Value:   "",
@@ -43,21 +43,4 @@ func Require(next http.HandlerFunc) http.HandlerFunc {
 		}
 		next(w, r)
 	}
-}
-
-func getUserFromSession(db *sql.DB, sessionID string) (*models.User, error) {
-	query := `
-		SELECT u.id, u.email, u.username, u.created_at
-		FROM sessions s
-		JOIN users u ON u.id = s.user_id
-		WHERE s.id = ? AND s.expires_at > CURRENT_TIMESTAMP
-	`
-	var u models.User
-	err := db.QueryRow(query, sessionID).Scan(
-		&u.ID, &u.Email, &u.Username, &u.CreatedAt,
-	)
-	if err != nil {
-		return nil, err
-	}
-	return &u, nil
 }

@@ -29,6 +29,11 @@ type Service interface {
 	GetUserByID(id string) (*models.User, error)
 	UpdateUserBio(userID, bio string) error
 
+	// Session-related methods
+	CreateSession(userID string, expiresAt time.Time) (string, error)
+	GetUserBySessionID(sessionID string) (*models.User, error)
+	DeleteSession(sessionID string) error
+
 	// Post-related methods
 	CreatePost(userID string, title, content string, categoryIDs []int) (int, error)
 	GetAllPosts() ([]models.Post, error)

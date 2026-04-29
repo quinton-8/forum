@@ -1,0 +1,45 @@
+{{template "base" .}}
+
+{{define "title"}}Signup{{end}}
+
+{{define "content"}}
+  <div class="auth-page-wrapper">
+    <h1 class="page-title">Signup</h1>
+    <h2 class="app-name">forum</h2>
+
+    <form class="auth-card" action="/register" method="POST">
+        
+        <div class="input-group">
+            <div class="input-tab-label">First Name</div>
+            <input type="text" name="first_name" class="input-field" required>
+        </div>
+
+        <div class="input-group">
+            <div class="input-tab-label">Surname</div>
+            <input type="text" name="surname" class="input-field" required>
+        </div>
+
+        <div class="input-group">
+            <div class="input-tab-label">Username</div>
+            <input type="text" name="username" class="input-field" required>
+        </div>
+
+        <div class="input-group">
+            <div class="input-tab-label">Email</div>
+            <input type="email" name="email" class="input-field" required>
+        </div>
+
+        <div class="input-group">
+            <div class="input-tab-label">Password</div>
+            <input type="password" name="password" class="input-field" required>
+        </div>
+
+        <button type="submit" class="btn-submit">SUBMIT</button>
+
+        <div class="footer-actions">
+            <a href="/login" class="btn-footer" style="text-decoration: none;">Already have an account? Log in</a>
+        </div>
+        
+    </form>
+  </div>
+{{end}}
