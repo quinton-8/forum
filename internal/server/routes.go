@@ -12,6 +12,7 @@ func (s *Server) RegisterRoutes() http.Handler {
 	h := handlers.NewHandler(s.db)
 	authH := handlers.NewAuthHandler(s.db)
 	adminH := handlers.NewAdminHandler(s.db)
+	oauthH := handlers.NewOAuthHandler(s.db)
 	mux := http.NewServeMux()
 
 	// Helper for session loading
@@ -33,6 +34,12 @@ func (s *Server) RegisterRoutes() http.Handler {
 	mux.HandleFunc("/register", authH.Register)
 	mux.HandleFunc("/login", authH.Login)
 	mux.HandleFunc("/logout", authH.Logout)
+
+	// OAuth routes
+	mux.Handle("/login/google", session(oauthH.GoogleLogin))
+	mux.Handle("/login/google/callback", session(oauthH.GoogleCallback))
+	mux.Handle("/login/github", session(oauthH.GitHubLogin))
+	mux.Handle("/login/github/callback", session(oauthH.GitHubCallback))
 
 	// Public routes
 	mux.Handle("/", session(h.HomeHandler))

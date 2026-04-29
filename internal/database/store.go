@@ -26,6 +26,8 @@ type Service interface {
 	CreateUser(email, username, password, firstName, surname, middleName string) error
 	GetUserByEmail(email string) (*models.User, error)
 	GetUserByID(id string) (*models.User, error)
+	GetUserByOAuthID(provider, oauthID string) (*models.User, error)
+	CreateOAuthUser(email, username, firstName, surname, provider, oauthID string) error
 	UpdateUserBio(userID, bio string) error
 	UpdateUserRole(userID, role string) error
 	GetAllUsers() ([]models.User, error)

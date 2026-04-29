@@ -43,9 +43,10 @@ func (s *service) CreateUser(email, username, password, firstName, surname, midd
 
 func (s *service) GetUserByEmail(email string) (*models.User, error) {
 	var user models.User
+	var googleID, githubID sql.NullString
 	err := s.db.QueryRow(
-		`SELECT id, email, username, password, role, created_at FROM users WHERE email = ?`, email,
-	).Scan(&user.ID, &user.Email, &user.Username, &user.Password, &user.Role, &user.CreatedAt)
+		`SELECT id, email, username, password, google_id, github_id, role, created_at FROM users WHERE email = ?`, email,
+	).Scan(&user.ID, &user.Email, &user.Username, &user.Password, &googleID, &githubID, &user.Role, &user.CreatedAt)
 
 	if err == sql.ErrNoRows {
 		return nil, fmt.Errorf("user not found")
@@ -54,14 +55,17 @@ func (s *service) GetUserByEmail(email string) (*models.User, error) {
 		return nil, fmt.Errorf("failed to get user: %w", err)
 	}
 
+	user.GoogleID = googleID.String
+	user.GitHubID = githubID.String
 	return &user, nil
 }
 
 func (s *service) GetUserByID(id string) (*models.User, error) {
 	var user models.User
+	var googleID, githubID sql.NullString
 	err := s.db.QueryRow(
-		`SELECT id, first_name, surname, middle_name, email, username, bio, avatar, role, created_at FROM users WHERE id = ?`, id,
-	).Scan(&user.ID, &user.FirstName, &user.Surname, &user.MiddleName, &user.Email, &user.Username, &user.Bio, &user.Avatar, &user.Role, &user.CreatedAt)
+		`SELECT id, first_name, surname, middle_name, email, username, bio, avatar, google_id, github_id, role, created_at FROM users WHERE id = ?`, id,
+	).Scan(&user.ID, &user.FirstName, &user.Surname, &user.MiddleName, &user.Email, &user.Username, &user.Bio, &user.Avatar, &googleID, &githubID, &user.Role, &user.CreatedAt)
 
 	if err == sql.ErrNoRows {
 		return nil, fmt.Errorf("user not found")
@@ -70,7 +74,47 @@ func (s *service) GetUserByID(id string) (*models.User, error) {
 		return nil, fmt.Errorf("failed to get user: %w", err)
 	}
 
+	user.GoogleID = googleID.String
+	user.GitHubID = githubID.String
 	return &user, nil
+}
+
+func (s *service) GetUserByOAuthID(provider, oauthID string) (*models.User, error) {
+	var user models.User
+	var googleID, githubID sql.NullString
+	query := fmt.Sprintf(`SELECT id, email, username, google_id, github_id, role, created_at FROM users WHERE %s_id = ?`, provider)
+	err := s.db.QueryRow(query, oauthID).Scan(&user.ID, &user.Email, &user.Username, &googleID, &githubID, &user.Role, &user.CreatedAt)
+
+	if err == sql.ErrNoRows {
+		return nil, nil
+	}
+	if err != nil {
+		return nil, fmt.Errorf("failed to get user by oauth: %w", err)
+	}
+
+	user.GoogleID = googleID.String
+	user.GitHubID = githubID.String
+	return &user, nil
+}
+
+func (s *service) CreateOAuthUser(email, username, firstName, surname, provider, oauthID string) error {
+	var exists int
+
+	s.db.QueryRow(`SELECT COUNT(*) FROM users WHERE email = ?`, email).Scan(&exists)
+	if exists > 0 {
+		// Update existing user with OAuth ID if emails match?
+		// Or return error. For now, let's return error to avoid hijacking.
+		return fmt.Errorf("email already registered")
+	}
+
+	userID := uuid.NewString()
+	query := fmt.Sprintf(`INSERT INTO users (id, first_name, surname, email, username, %s_id) VALUES (?, ?, ?, ?, ?, ?)`, provider)
+	_, err := s.db.Exec(query, userID, firstName, surname, email, username, oauthID)
+	if err != nil {
+		return fmt.Errorf("failed to create oauth user: %w", err)
+	}
+
+	return nil
 }
 
 func (s *service) UpdateUserBio(userID, bio string) error {

@@ -10,6 +10,8 @@ type User struct {
     Email      string
     Username   string
     Password   string
+    GoogleID   string
+    GitHubID   string
     Bio        string
     Avatar     string
     Role       string

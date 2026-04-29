@@ -41,10 +41,19 @@ These instructions will get you a copy of the project up and running on your loc
     ```
 
 3.  **Environment Variables:**
-    The application will run with default settings, but you can configure the port and database URL by creating a `.env` file in the root directory:
+    The application will run with default settings, but you can configure the port, database URL, and OAuth credentials by creating a `.env` file in the root directory:
     ```env
     PORT=8080
     BLUEPRINT_DB_URL=forum.db
+    BASE_URL=http://localhost:8080
+
+    # Google OAuth
+    GOOGLE_CLIENT_ID=your-google-id
+    GOOGLE_CLIENT_SECRET=your-google-secret
+
+    # GitHub OAuth
+    GITHUB_CLIENT_ID=your-github-id
+    GITHUB_CLIENT_SECRET=your-github-secret
     ```
 
 ### Running the Application
