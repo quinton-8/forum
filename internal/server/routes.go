@@ -42,7 +42,9 @@ func (s *Server) RegisterRoutes() http.Handler {
 
 	// Protected routes
 	mux.Handle("/posts/create", protected(h.CreatePostHandler))
+	mux.Handle("/posts/update", protected(h.UpdatePostHandler))
 	mux.Handle("/comments/create", protected(h.CreateCommentHandler))
+	mux.Handle("/comments/update", protected(h.UpdateCommentHandler))
 	mux.Handle("/reactions/post", protected(h.ReactionHandler))
 	mux.Handle("/reactions/comment", protected(h.ReactionHandler))
 	mux.Handle("/posts/delete", protected(h.DeletePostHandler))

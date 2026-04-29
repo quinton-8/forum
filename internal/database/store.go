@@ -44,12 +44,14 @@ type Service interface {
 	GetPostsByCategory(categoryID int) ([]models.Post, error)
 	GetLikedPostsByUserID(userID string) ([]models.Post, error)
 	GetAllCategories() ([]models.Category, error)
+	UpdatePost(id int, title, content string, categoryIDs []int) error
 	DeletePost(id int) error
 
 	// Comment-related methods
 	CreateComment(postID int, userID string, content string) error
 	GetCommentsByPostID(postID int) ([]models.Comment, error)
 	GetCommentByID(id int) (*models.Comment, error)
+	UpdateComment(id int, content string) error
 	DeleteComment(id int) error
 
 	// Reaction-related methods

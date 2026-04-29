@@ -308,8 +308,42 @@ func (s *service) GetAllCategories() ([]models.Category, error) {
 	return categories, nil
 }
 
+func (s *service) UpdatePost(id int, title, content string, categoryIDs []int) error {
+	tx, err := s.db.Begin()
+	if err != nil {
+		return err
+	}
+
+	_, err = tx.Exec(`UPDATE posts SET title = ?, content = ? WHERE id = ?`, title, content, id)
+	if err != nil {
+		tx.Rollback()
+		return err
+	}
+
+	_, err = tx.Exec(`DELETE FROM post_categories WHERE post_id = ?`, id)
+	if err != nil {
+		tx.Rollback()
+		return err
+	}
+
+	for _, catID := range categoryIDs {
+		_, err = tx.Exec(`INSERT INTO post_categories (post_id, category_id) VALUES (?, ?)`, id, catID)
+		if err != nil {
+			tx.Rollback()
+			return err
+		}
+	}
+
+	return tx.Commit()
+}
+
 func (s *service) DeletePost(id int) error {
 	_, err := s.db.Exec(`DELETE FROM posts WHERE id = ?`, id)
+	return err
+}
+
+func (s *service) UpdateComment(id int, content string) error {
+	_, err := s.db.Exec(`UPDATE comments SET content = ? WHERE id = ?`, content, id)
 	return err
 }
 
