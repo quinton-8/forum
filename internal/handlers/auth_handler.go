@@ -71,6 +71,8 @@ func (h *AuthHandler) Login(w http.ResponseWriter, r *http.Request) {
 			http.Error(w, "Invalid email or password", http.StatusUnauthorized)
 			return
 		}
+		// Delete any existing sessions for this user
+		h.db.Exec(`DELETE FROM sessions WHERE user_id = ?`, user.ID)
 
 		expiresAt := time.Now().Add(24 * time.Hour)
 		sessionID, err := h.db.CreateSession(user.ID, expiresAt)
