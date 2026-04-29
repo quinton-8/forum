@@ -2,6 +2,7 @@ package handlers
 
 import (
 	"database/sql"
+	"log"
 	"net/http"
 	"time"
 
@@ -28,8 +29,10 @@ func (h *AuthHandler) Register(w http.ResponseWriter, r *http.Request) {
 		email := r.FormValue("email")
 		username := r.FormValue("username")
 		password := r.FormValue("password")
+		firstName := r.FormValue("first_name")
+		surname := r.FormValue("surname")
 
-		if email == "" || username == "" || password == "" {
+		if email == "" || username == "" || password == "" || firstName == "" || surname == "" {
 			http.Error(w, "All fields are required", http.StatusBadRequest)
 			return
 		}
@@ -57,15 +60,16 @@ func (h *AuthHandler) Register(w http.ResponseWriter, r *http.Request) {
 
 		userID := uuid.NewString()
 		_, err = h.db.Exec(
-			`INSERT INTO users (id, email, username, password) VALUES (?, ?, ?, ?)`,
-			userID, email, username, string(hash),
+			`INSERT INTO users (id, first_name, surname, email, username, password) VALUES (?, ?, ?, ?, ?, ?)`,
+			userID, firstName, surname, email, username, string(hash),
 		)
 		if err != nil {
+			log.Printf("Error inserting user: %v", err)
 			http.Error(w, "Internal server error", http.StatusInternalServerError)
 			return
 		}
 
-		http.Redirect(w, r, "/login.html", http.StatusSeeOther)
+		http.Redirect(w, r, "/login", http.StatusSeeOther)
 
 	default:
 		http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
@@ -149,4 +153,3 @@ func (h *AuthHandler) Logout(w http.ResponseWriter, r *http.Request) {
 
 	http.Redirect(w, r, "/login", http.StatusSeeOther)
 }
-
