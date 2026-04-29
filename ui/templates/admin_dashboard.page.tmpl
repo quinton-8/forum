@@ -1,0 +1,50 @@
+{{template "base" .}}
+
+{{define "title"}}Admin Dashboard{{end}}
+
+{{define "content"}}
+<div class="admin-container">
+    <h1>Admin Dashboard</h1>
+    
+    <section class="user-management">
+        <h2>User Management</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>Username</th>
+                    <th>Email</th>
+                    <th>Current Role</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {{range .Users}}
+                <tr>
+                    <td>{{.Username}}</td>
+                    <td>{{.Email}}</td>
+                    <td>{{.Role}}</td>
+                    <td>
+                        <form action="/admin/update-role" method="POST" style="display:inline;">
+                            <input type="hidden" name="user_id" value="{{.ID}}">
+                            <select name="role">
+                                <option value="user" {{if eq .Role "user"}}selected{{end}}>User</option>
+                                <option value="moderator" {{if eq .Role "moderator"}}selected{{end}}>Moderator</option>
+                                <option value="admin" {{if eq .Role "admin"}}selected{{end}}>Admin</option>
+                            </select>
+                            <button type="submit">Update</button>
+                        </form>
+                    </td>
+                </tr>
+                {{end}}
+            </tbody>
+        </table>
+    </section>
+</div>
+
+<style>
+    .admin-container { padding: 20px; }
+    table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+    th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+    th { background-color: #f2f2f2; }
+</style>
+{{end}}

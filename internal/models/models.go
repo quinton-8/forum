@@ -51,6 +51,25 @@ type Comment struct {
 	CreatedAt time.Time
 }
 
+type ModeratorRequest struct {
+	ID        int
+	UserID    string
+	Username  string
+	Status    string
+	CreatedAt time.Time
+}
+
+type Report struct {
+	ID          int
+	ReporterID  string
+	Reporter    string
+	PostID      *int
+	CommentID   *int
+	Reason      string
+	Status      string
+	CreatedAt   time.Time
+}
+
 type ContextKey string
 
 const UserContextKey ContextKey = "user"

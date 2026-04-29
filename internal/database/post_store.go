@@ -317,3 +317,95 @@ func (s *service) DeleteComment(id int) error {
 	_, err := s.db.Exec(`DELETE FROM comments WHERE id = ?`, id)
 	return err
 }
+
+func (s *service) CreateModeratorRequest(userID string) error {
+	_, err := s.db.Exec(`INSERT INTO moderator_requests (user_id) VALUES (?)`, userID)
+	return err
+}
+
+func (s *service) GetPendingModeratorRequests() ([]models.ModeratorRequest, error) {
+	rows, err := s.db.Query(`
+		SELECT r.id, r.user_id, u.username, r.status, r.created_at 
+		FROM moderator_requests r
+		JOIN users u ON r.user_id = u.id
+		WHERE r.status = 'pending'
+	`)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+
+	var requests []models.ModeratorRequest
+	for rows.Next() {
+		var r models.ModeratorRequest
+		if err := rows.Scan(&r.ID, &r.UserID, &r.Username, &r.Status, &r.CreatedAt); err != nil {
+			return nil, err
+		}
+		requests = append(requests, r)
+	}
+	return requests, nil
+}
+
+func (s *service) UpdateModeratorRequestStatus(requestID int, status string) error {
+	tx, err := s.db.Begin()
+	if err != nil {
+		return err
+	}
+
+	_, err = tx.Exec(`UPDATE moderator_requests SET status = ? WHERE id = ?`, status, requestID)
+	if err != nil {
+		tx.Rollback()
+		return err
+	}
+
+	if status == "approved" {
+		var userID string
+		err = tx.QueryRow(`SELECT user_id FROM moderator_requests WHERE id = ?`, requestID).Scan(&userID)
+		if err != nil {
+			tx.Rollback()
+			return err
+		}
+		_, err = tx.Exec(`UPDATE users SET role = 'moderator' WHERE id = ?`, userID)
+		if err != nil {
+			tx.Rollback()
+			return err
+		}
+	}
+
+	return tx.Commit()
+}
+
+func (s *service) CreateReport(reporterID string, postID, commentID *int, reason string) error {
+	_, err := s.db.Exec(`
+		INSERT INTO reports (reporter_id, post_id, comment_id, reason) 
+		VALUES (?, ?, ?, ?)`, reporterID, postID, commentID, reason)
+	return err
+}
+
+func (s *service) GetPendingReports() ([]models.Report, error) {
+	rows, err := s.db.Query(`
+		SELECT r.id, r.reporter_id, u.username, r.post_id, r.comment_id, r.reason, r.status, r.created_at 
+		FROM reports r
+		JOIN users u ON r.reporter_id = u.id
+		WHERE r.status = 'pending'
+	`)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+
+	var reports []models.Report
+	for rows.Next() {
+		var r models.Report
+		if err := rows.Scan(&r.ID, &r.ReporterID, &r.Reporter, &r.PostID, &r.CommentID, &r.Reason, &r.Status, &r.CreatedAt); err != nil {
+			return nil, err
+		}
+		reports = append(reports, r)
+	}
+	return reports, nil
+}
+
+func (s *service) UpdateReportStatus(reportID int, status string) error {
+	_, err := s.db.Exec(`UPDATE reports SET status = ? WHERE id = ?`, status, reportID)
+	return err
+}

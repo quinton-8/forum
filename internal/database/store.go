@@ -55,6 +55,15 @@ type Service interface {
 	// Reaction-related methods
 	TogglePostReaction(postID int, userID string, reactionType string) error
 	ToggleCommentReaction(commentID int, userID string, reactionType string) error
+
+	// Moderation-related methods
+	CreateModeratorRequest(userID string) error
+	GetPendingModeratorRequests() ([]models.ModeratorRequest, error)
+	UpdateModeratorRequestStatus(requestID int, status string) error
+
+	CreateReport(reporterID string, postID, commentID *int, reason string) error
+	GetPendingReports() ([]models.Report, error)
+	UpdateReportStatus(reportID int, status string) error
 }
 
 type service struct {

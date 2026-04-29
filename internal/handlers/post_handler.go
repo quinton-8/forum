@@ -298,3 +298,74 @@ func (h *Handler) DeleteCommentHandler(w http.ResponseWriter, r *http.Request) {
 
 	http.Redirect(w, r, r.Header.Get("Referer"), http.StatusSeeOther)
 }
+
+func (h *Handler) RequestModeratorHandler(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPost {
+		http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
+		return
+	}
+
+	user, ok := r.Context().Value(models.UserContextKey).(*models.User)
+	if !ok {
+		http.Error(w, "Unauthorized", http.StatusUnauthorized)
+		return
+	}
+
+	if user.Role != "user" {
+		http.Error(w, "Already a moderator or admin", http.StatusBadRequest)
+		return
+	}
+
+	err := h.db.CreateModeratorRequest(user.ID)
+	if err != nil {
+		http.Error(w, "Failed to create request", http.StatusInternalServerError)
+		return
+	}
+
+	http.Redirect(w, r, "/profile", http.StatusSeeOther)
+}
+
+func (h *Handler) ReportTargetHandler(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPost {
+		http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
+		return
+	}
+
+	user, ok := r.Context().Value(models.UserContextKey).(*models.User)
+	if !ok {
+		http.Error(w, "Unauthorized", http.StatusUnauthorized)
+		return
+	}
+
+	postIDStr := r.FormValue("post_id")
+	commentIDStr := r.FormValue("comment_id")
+	reason := r.FormValue("reason")
+
+	if reason == "" {
+		http.Error(w, "Reason is required", http.StatusBadRequest)
+		return
+	}
+
+	var postID, commentID *int
+	if postIDStr != "" {
+		id, _ := strconv.Atoi(postIDStr)
+		postID = &id
+	}
+	if commentIDStr != "" {
+		id, _ := strconv.Atoi(commentIDStr)
+		commentID = &id
+	}
+
+	if postID == nil && commentID == nil {
+		http.Error(w, "Post or Comment ID required", http.StatusBadRequest)
+		return
+	}
+
+	err := h.db.CreateReport(user.ID, postID, commentID, reason)
+	if err != nil {
+		http.Error(w, "Failed to create report", http.StatusInternalServerError)
+		return
+	}
+
+	http.Redirect(w, r, r.Header.Get("Referer"), http.StatusSeeOther)
+}

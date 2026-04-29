@@ -66,6 +66,24 @@ func migrate(db *sql.DB) error {
 		user_id    TEXT    NOT NULL REFERENCES users(id) ON DELETE CASCADE,
 		type       TEXT    NOT NULL CHECK(type IN ('like','dislike')),
 		PRIMARY KEY (comment_id, user_id)
+	);
+
+	CREATE TABLE IF NOT EXISTS moderator_requests (
+		id          INTEGER PRIMARY KEY AUTOINCREMENT,
+		user_id     TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+		status      TEXT NOT NULL DEFAULT 'pending' CHECK(status IN ('pending', 'approved', 'rejected')),
+		created_at  DATETIME DEFAULT CURRENT_TIMESTAMP
+	);
+
+	CREATE TABLE IF NOT EXISTS reports (
+		id          INTEGER PRIMARY KEY AUTOINCREMENT,
+		reporter_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+		post_id     INTEGER REFERENCES posts(id) ON DELETE CASCADE,
+		comment_id  INTEGER REFERENCES comments(id) ON DELETE CASCADE,
+		reason      TEXT NOT NULL,
+		status      TEXT NOT NULL DEFAULT 'pending' CHECK(status IN ('pending', 'resolved', 'dismissed')),
+		created_at  DATETIME DEFAULT CURRENT_TIMESTAMP,
+		CHECK ((post_id IS NOT NULL AND comment_id IS NULL) OR (post_id IS NULL AND comment_id IS NOT NULL))
 	);`
 
 	_, err := db.Exec(schema)

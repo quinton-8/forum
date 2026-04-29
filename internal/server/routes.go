@@ -47,12 +47,16 @@ func (s *Server) RegisterRoutes() http.Handler {
 	mux.Handle("/reactions/comment", protected(h.ReactionHandler))
 	mux.Handle("/posts/delete", protected(h.DeletePostHandler))
 	mux.Handle("/comments/delete", protected(h.DeleteCommentHandler))
+	mux.Handle("/moderator/request", protected(h.RequestModeratorHandler))
+	mux.Handle("/report", protected(h.ReportTargetHandler))
 	mux.Handle("/profile", protected(h.ProfileHandler))
 	mux.Handle("/profile/update-bio", protected(h.UpdateBioHandler))
 
 	// Admin routes
 	mux.Handle("/admin", adminOnly(adminH.Dashboard))
 	mux.Handle("/admin/update-role", adminOnly(adminH.UpdateRole))
+	mux.Handle("/admin/moderator-request", adminOnly(adminH.UpdateModeratorRequest))
+	mux.Handle("/admin/report", adminOnly(adminH.UpdateReport))
 
 	// Static files
 	mux.Handle("/static/", http.StripPrefix("/static/", http.FileServer(http.Dir("ui/static"))))
