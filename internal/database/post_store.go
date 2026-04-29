@@ -2,6 +2,7 @@ package database
 
 import (
 	"database/sql"
+	"fmt"
 	"forum/internal/models"
 )
 
@@ -49,11 +50,15 @@ func (s *service) GetAllPosts() ([]models.Post, error) {
 
 	rows, err := s.db.Query(query)
 	if err != nil {
-		return nil, err
+		return nil, fmt.Errorf("GetAllPosts Query failed: %w", err)
 	}
 	defer rows.Close()
 
-	return s.scanPosts(rows)
+	posts, err := s.scanPosts(rows)
+	if err != nil {
+		return nil, fmt.Errorf("GetAllPosts scanPosts failed: %w", err)
+	}
+	return posts, nil
 }
 
 func (s *service) GetPostByID(id int) (*models.Post, error) {

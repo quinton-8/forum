@@ -13,7 +13,6 @@ import (
 
 	"forum/internal/models"
 
-	_ "github.com/joho/godotenv/autoload"
 	_ "github.com/mattn/go-sqlite3"
 )
 

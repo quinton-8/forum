@@ -15,7 +15,7 @@ func (h *Handler) HomeHandler(w http.ResponseWriter, r *http.Request) {
 
 	posts, err := h.db.GetAllPosts()
 	if err != nil {
-		http.Error(w, "Failed to retrieve posts", http.StatusInternalServerError)
+		http.Error(w, "Failed to retrieve posts: "+err.Error(), http.StatusInternalServerError)
 		return
 	}
 
