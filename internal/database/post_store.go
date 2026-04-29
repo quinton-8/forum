@@ -229,6 +229,27 @@ func (s *service) GetCommentsByPostID(postID int) ([]models.Comment, error) {
 	return comments, nil
 }
 
+func (s *service) GetCommentByID(id int) (*models.Comment, error) {
+	query := `
+	SELECT 
+		c.id, c.post_id, c.user_id, u.username, c.content, c.created_at,
+		(SELECT COUNT(*) FROM comment_reactions WHERE comment_id = c.id AND type = 'like') as likes,
+		(SELECT COUNT(*) FROM comment_reactions WHERE comment_id = c.id AND type = 'dislike') as dislikes
+	FROM comments c
+	JOIN users u ON c.user_id = u.id
+	WHERE c.id = ?`
+
+	var cm models.Comment
+	err := s.db.QueryRow(query, id).Scan(&cm.ID, &cm.PostID, &cm.UserID, &cm.Username, &cm.Content, &cm.CreatedAt, &cm.Likes, &cm.Dislikes)
+	if err == sql.ErrNoRows {
+		return nil, nil
+	}
+	if err != nil {
+		return nil, err
+	}
+	return &cm, nil
+}
+
 func (s *service) TogglePostReaction(postID int, userID string, reactionType string) error {
 	var existingType string
 	query := `SELECT type FROM post_reactions WHERE post_id = ? AND user_id = ?`
@@ -285,4 +306,14 @@ func (s *service) GetAllCategories() ([]models.Category, error) {
 		categories = append(categories, c)
 	}
 	return categories, nil
+}
+
+func (s *service) DeletePost(id int) error {
+	_, err := s.db.Exec(`DELETE FROM posts WHERE id = ?`, id)
+	return err
+}
+
+func (s *service) DeleteComment(id int) error {
+	_, err := s.db.Exec(`DELETE FROM comments WHERE id = ?`, id)
+	return err
 }

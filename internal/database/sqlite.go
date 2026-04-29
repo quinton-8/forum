@@ -17,6 +17,7 @@ func migrate(db *sql.DB) error {
     password    TEXT NOT NULL,
     bio         TEXT,
     avatar      TEXT,
+    role        TEXT NOT NULL DEFAULT 'user',
     created_at  DATETIME DEFAULT CURRENT_TIMESTAMP
 	);
 

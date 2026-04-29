@@ -21,6 +21,7 @@ func NewHandler(db database.Service) *Handler {
 
 type TemplateData struct {
 	User       *models.User
+	Users      []models.User
 	Posts      []models.Post
 	Post       *models.Post
 	Categories []models.Category

@@ -44,8 +44,8 @@ func (s *service) CreateUser(email, username, password, firstName, surname, midd
 func (s *service) GetUserByEmail(email string) (*models.User, error) {
 	var user models.User
 	err := s.db.QueryRow(
-		`SELECT id, email, username, password, created_at FROM users WHERE email = ?`, email,
-	).Scan(&user.ID, &user.Email, &user.Username, &user.Password, &user.CreatedAt)
+		`SELECT id, email, username, password, role, created_at FROM users WHERE email = ?`, email,
+	).Scan(&user.ID, &user.Email, &user.Username, &user.Password, &user.Role, &user.CreatedAt)
 
 	if err == sql.ErrNoRows {
 		return nil, fmt.Errorf("user not found")
@@ -60,8 +60,8 @@ func (s *service) GetUserByEmail(email string) (*models.User, error) {
 func (s *service) GetUserByID(id string) (*models.User, error) {
 	var user models.User
 	err := s.db.QueryRow(
-		`SELECT id, first_name, surname, middle_name, email, username, bio, avatar, created_at FROM users WHERE id = ?`, id,
-	).Scan(&user.ID, &user.FirstName, &user.Surname, &user.MiddleName, &user.Email, &user.Username, &user.Bio, &user.Avatar, &user.CreatedAt)
+		`SELECT id, first_name, surname, middle_name, email, username, bio, avatar, role, created_at FROM users WHERE id = ?`, id,
+	).Scan(&user.ID, &user.FirstName, &user.Surname, &user.MiddleName, &user.Email, &user.Username, &user.Bio, &user.Avatar, &user.Role, &user.CreatedAt)
 
 	if err == sql.ErrNoRows {
 		return nil, fmt.Errorf("user not found")
@@ -81,6 +81,32 @@ func (s *service) UpdateUserBio(userID, bio string) error {
 	return nil
 }
 
+func (s *service) UpdateUserRole(userID, role string) error {
+	_, err := s.db.Exec(`UPDATE users SET role = ? WHERE id = ?`, role, userID)
+	if err != nil {
+		return fmt.Errorf("failed to update role: %w", err)
+	}
+	return nil
+}
+
+func (s *service) GetAllUsers() ([]models.User, error) {
+	rows, err := s.db.Query(`SELECT id, email, username, role, created_at FROM users`)
+	if err != nil {
+		return nil, fmt.Errorf("failed to get all users: %w", err)
+	}
+	defer rows.Close()
+
+	var users []models.User
+	for rows.Next() {
+		var u models.User
+		if err := rows.Scan(&u.ID, &u.Email, &u.Username, &u.Role, &u.CreatedAt); err != nil {
+			return nil, fmt.Errorf("failed to scan user: %w", err)
+		}
+		users = append(users, u)
+	}
+	return users, nil
+}
+
 func (s *service) CreateSession(userID string, expiresAt time.Time) (string, error) {
 	sessionID := uuid.NewString()
 	_, err := s.db.Exec(
@@ -95,14 +121,14 @@ func (s *service) CreateSession(userID string, expiresAt time.Time) (string, err
 
 func (s *service) GetUserBySessionID(sessionID string) (*models.User, error) {
 	query := `
-		SELECT u.id, u.first_name, u.surname, u.email, u.username, u.created_at
+		SELECT u.id, u.first_name, u.surname, u.email, u.username, u.role, u.created_at
 		FROM sessions s
 		JOIN users u ON u.id = s.user_id
 		WHERE s.id = ? AND s.expires_at > CURRENT_TIMESTAMP
 	`
 	var u models.User
 	err := s.db.QueryRow(query, sessionID).Scan(
-		&u.ID, &u.FirstName, &u.Surname, &u.Email, &u.Username, &u.CreatedAt,
+		&u.ID, &u.FirstName, &u.Surname, &u.Email, &u.Username, &u.Role, &u.CreatedAt,
 	)
 	if err == sql.ErrNoRows {
 		return nil, nil

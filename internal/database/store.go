@@ -28,6 +28,8 @@ type Service interface {
 	GetUserByEmail(email string) (*models.User, error)
 	GetUserByID(id string) (*models.User, error)
 	UpdateUserBio(userID, bio string) error
+	UpdateUserRole(userID, role string) error
+	GetAllUsers() ([]models.User, error)
 
 	// Session-related methods
 	CreateSession(userID string, expiresAt time.Time) (string, error)
@@ -42,10 +44,13 @@ type Service interface {
 	GetPostsByCategory(categoryID int) ([]models.Post, error)
 	GetLikedPostsByUserID(userID string) ([]models.Post, error)
 	GetAllCategories() ([]models.Category, error)
+	DeletePost(id int) error
 
 	// Comment-related methods
 	CreateComment(postID int, userID string, content string) error
 	GetCommentsByPostID(postID int) ([]models.Comment, error)
+	GetCommentByID(id int) (*models.Comment, error)
+	DeleteComment(id int) error
 
 	// Reaction-related methods
 	TogglePostReaction(postID int, userID string, reactionType string) error

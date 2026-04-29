@@ -11,6 +11,7 @@ import (
 func (s *Server) RegisterRoutes() http.Handler {
 	h := handlers.NewHandler(s.db)
 	authH := handlers.NewAuthHandler(s.db)
+	adminH := handlers.NewAdminHandler(s.db)
 	mux := http.NewServeMux()
 
 	// Helper for session loading
@@ -21,6 +22,11 @@ func (s *Server) RegisterRoutes() http.Handler {
 	// Helper for protected routes (session + auth check)
 	protected := func(next http.HandlerFunc) http.Handler {
 		return handlers.SessionMiddleware(s.db, handlers.RequireAuth(next))
+	}
+
+	// Helper for admin only routes
+	adminOnly := func(next http.HandlerFunc) http.Handler {
+		return handlers.SessionMiddleware(s.db, handlers.RequireRole("admin")(next))
 	}
 
 	// Auth routes
@@ -39,8 +45,14 @@ func (s *Server) RegisterRoutes() http.Handler {
 	mux.Handle("/comments/create", protected(h.CreateCommentHandler))
 	mux.Handle("/reactions/post", protected(h.ReactionHandler))
 	mux.Handle("/reactions/comment", protected(h.ReactionHandler))
+	mux.Handle("/posts/delete", protected(h.DeletePostHandler))
+	mux.Handle("/comments/delete", protected(h.DeleteCommentHandler))
 	mux.Handle("/profile", protected(h.ProfileHandler))
 	mux.Handle("/profile/update-bio", protected(h.UpdateBioHandler))
+
+	// Admin routes
+	mux.Handle("/admin", adminOnly(adminH.Dashboard))
+	mux.Handle("/admin/update-role", adminOnly(adminH.UpdateRole))
 
 	// Static files
 	mux.Handle("/static/", http.StripPrefix("/static/", http.FileServer(http.Dir("ui/static"))))

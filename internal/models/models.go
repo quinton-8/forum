@@ -12,6 +12,7 @@ type User struct {
     Password   string
     Bio        string
     Avatar     string
+    Role       string
     CreatedAt  time.Time
 }
 
