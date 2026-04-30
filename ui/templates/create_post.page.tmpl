@@ -13,7 +13,7 @@
           </div>
         </header>
 
-       <form class="create-post-form-card" action="/posts/create" method="POST">
+       <form class="create-post-form-card" action="/posts/create" method="POST" enctype="multipart/form-data">
           <div class="create-post-main">
             <section class="create-post-editor">
               <label class="create-post-label" for="postTitle">Post title</label>
@@ -21,6 +21,9 @@
 
               <label class="create-post-label" for="postBody">Post content</label>
               <textarea class="create-post-body-input" id="postBody" name="content" placeholder="What would you like to share today?" required></textarea>
+
+              <label class="create-post-label" for="postImage">Image (optional)</label>
+              <input type="file" id="postImage" name="image" accept="image/jpeg,image/png,image/gif">
             </section>
 
             <aside class="create-post-sidepanel">

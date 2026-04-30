@@ -70,6 +70,9 @@ func (h *Handler) CreatePostHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	// Limit request size
+	r.Body = http.MaxBytesReader(w, r.Body, MaxUploadSize+1024*1024)
+
 	user, ok := r.Context().Value(models.UserContextKey).(*models.User)
 	if !ok {
 		http.Error(w, "Unauthorized", http.StatusUnauthorized)
@@ -85,6 +88,12 @@ func (h *Handler) CreatePostHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	imagePath, err := h.saveUpload(r, "image", "posts")
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusBadRequest)
+		return
+	}
+
 	var categoryIDs []int
 	for _, idStr := range categoryIDsStr {
 		if id, err := strconv.Atoi(idStr); err == nil {
@@ -92,7 +101,7 @@ func (h *Handler) CreatePostHandler(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 
-	_, err := h.db.CreatePost(user.ID, title, content, categoryIDs)
+	_, err = h.db.CreatePost(user.ID, title, content, imagePath, categoryIDs)
 	if err != nil {
 		http.Error(w, "Failed to create post", http.StatusInternalServerError)
 		return
@@ -106,6 +115,8 @@ func (h *Handler) UpdatePostHandler(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
 		return
 	}
+
+	r.Body = http.MaxBytesReader(w, r.Body, MaxUploadSize+1024*1024)
 
 	user, ok := r.Context().Value(models.UserContextKey).(*models.User)
 	if !ok {
@@ -134,6 +145,12 @@ func (h *Handler) UpdatePostHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	imagePath := post.ImagePath
+	newImagePath, err := h.saveUpload(r, "image", "posts")
+	if err == nil && newImagePath != "" {
+		imagePath = newImagePath
+	}
+
 	var categoryIDs []int
 	for _, idStr := range categoryIDsStr {
 		if id, err := strconv.Atoi(idStr); err == nil {
@@ -141,7 +158,7 @@ func (h *Handler) UpdatePostHandler(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 
-	if err := h.db.UpdatePost(id, title, content, categoryIDs); err != nil {
+	if err := h.db.UpdatePost(id, title, content, imagePath, categoryIDs); err != nil {
 		http.Error(w, "Failed to update post", http.StatusInternalServerError)
 		return
 	}
@@ -254,11 +271,13 @@ func (h *Handler) ProfileHandler(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
-func (h *Handler) UpdateBioHandler(w http.ResponseWriter, r *http.Request) {
+func (h *Handler) UpdateProfileHandler(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodPost {
 		http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
 		return
 	}
+
+	r.Body = http.MaxBytesReader(w, r.Body, MaxUploadSize+1024*1024)
 
 	user, ok := r.Context().Value(models.UserContextKey).(*models.User)
 	if !ok {
@@ -272,9 +291,15 @@ func (h *Handler) UpdateBioHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	err := h.db.UpdateUserBio(user.ID, bio)
+	avatar := user.Avatar
+	newAvatar, err := h.saveUpload(r, "avatar", "avatars")
+	if err == nil && newAvatar != "" {
+		avatar = newAvatar
+	}
+
+	err = h.db.UpdateUserProfile(user.ID, bio, avatar)
 	if err != nil {
-		http.Error(w, "Failed to update bio", http.StatusInternalServerError)
+		http.Error(w, "Failed to update profile", http.StatusInternalServerError)
 		return
 	}
 

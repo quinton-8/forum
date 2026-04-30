@@ -26,14 +26,18 @@ func (m *mockDB) CreateUser(email, username, password, firstName, surname, middl
 }
 func (m *mockDB) GetUserByEmail(email string) (*models.User, error) { return nil, nil }
 func (m *mockDB) GetUserByID(id string) (*models.User, error)      { return nil, nil }
-func (m *mockDB) UpdateUserBio(userID, bio string) error           { return nil }
+func (m *mockDB) GetUserByOAuthID(provider, oauthID string) (*models.User, error) { return nil, nil }
+func (m *mockDB) CreateOAuthUser(email, username, firstName, surname, provider, oauthID string) error {
+	return nil
+}
+func (m *mockDB) UpdateUserProfile(userID, bio, avatar string) error { return nil }
 func (m *mockDB) UpdateUserRole(userID, role string) error         { return nil }
 func (m *mockDB) GetAllUsers() ([]models.User, error)              { return nil, nil }
 func (m *mockDB) CreateSession(userID string, expiresAt time.Time) (string, error) {
 	return "", nil
 }
 func (m *mockDB) DeleteSession(sessionID string) error { return nil }
-func (m *mockDB) CreatePost(userID string, title, content string, categoryIDs []int) (int, error) {
+func (m *mockDB) CreatePost(userID, title, content, imagePath string, categoryIDs []int) (int, error) {
 	return 0, nil
 }
 func (m *mockDB) GetAllPosts() ([]models.Post, error)                    { return nil, nil }
@@ -44,7 +48,7 @@ func (m *mockDB) GetLikedPostsByUserID(userID string) ([]models.Post, error) {
 	return nil, nil
 }
 func (m *mockDB) GetAllCategories() ([]models.Category, error) { return nil, nil }
-func (m *mockDB) UpdatePost(id int, title, content string, categoryIDs []int) error {
+func (m *mockDB) UpdatePost(id int, title, content, imagePath string, categoryIDs []int) error {
 	return nil
 }
 func (m *mockDB) DeletePost(id int) error                                          { return nil }

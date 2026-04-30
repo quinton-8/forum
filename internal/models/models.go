@@ -30,27 +30,30 @@ type Category struct {
 }
 
 type Post struct {
-	ID         int
-	UserID     string
-	Username   string
-	Title      string
-	Content    string
-	Categories []string
-	Comments   []Comment
-	Likes      int
-	Dislikes   int
-	CreatedAt  time.Time
+	ID           int
+	UserID       string
+	Username     string
+	AuthorAvatar string
+	Title        string
+	Content      string
+	ImagePath    string
+	Categories   []string
+	Comments     []Comment
+	Likes        int
+	Dislikes     int
+	CreatedAt    time.Time
 }
 
 type Comment struct {
-	ID        int
-	PostID    int
-	UserID    string
-	Username  string
-	Content   string
-	Likes     int
-	Dislikes  int
-	CreatedAt time.Time
+	ID           int
+	PostID       int
+	UserID       string
+	Username     string
+	AuthorAvatar string
+	Content      string
+	Likes        int
+	Dislikes     int
+	CreatedAt    time.Time
 }
 
 type ModeratorRequest struct {

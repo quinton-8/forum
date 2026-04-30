@@ -35,6 +35,9 @@
                     <div class="feed-card-body" style="padding-top: 15px;">
                         <a href="/posts/{{.ID}}" style="text-decoration: none; color: inherit;">
                             <h3 style="margin-top: 0;">{{.Title}}</h3>
+                            {{if .ImagePath}}
+                            <img src="{{.ImagePath}}" alt="Post Image" style="max-width: 100%; border-radius: 8px; margin: 10px 0;">
+                            {{end}}
                             <p>{{.Content}}</p>
                         </a>
                     </div>

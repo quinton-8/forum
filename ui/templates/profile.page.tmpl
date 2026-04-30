@@ -8,8 +8,11 @@
         <div class="profile-stage-card">
           <header class="profile-hero">
             <div class="avatar-outer avatar-outer-preview">
-              <div class="avatar-inner avatar-inner-preview">
-                <button class="avatar-camera-button" aria-label="Upload profile photo">
+              <div class="avatar-inner avatar-inner-preview" style="overflow: hidden; display: flex; align-items: center; justify-content: center; background: #eee;">
+                {{if .User.Avatar}}
+                <img src="{{.User.Avatar}}" alt="Avatar" style="width: 100%; height: 100%; object-fit: cover;">
+                {{end}}
+                <button class="avatar-camera-button" aria-label="Upload profile photo" onclick="document.getElementById('editBioButton').click();">
                   <svg viewBox="0 0 24 24" aria-hidden="true">
                     <path d="M4 8h3l1.5-2h7L17 8h3v10H4z"></path>
                     <circle cx="12" cy="13" r="3.5"></circle>
@@ -79,16 +82,21 @@
 
       <div class="bio-editor-backdrop" id="bioEditorBackdrop"></div>
 
-      <form method="POST" action="/profile/update-bio" class="bio-editor-sheet" id="bioEditorSheet" aria-label="Edit your bio">
+      <form method="POST" action="/profile/update" class="bio-editor-sheet" id="bioEditorSheet" aria-label="Edit your profile" enctype="multipart/form-data">
         <div class="bio-editor-header">
-          <h2>Edit your bio</h2>
+          <h2>Edit your profile</h2>
           <button type="button" class="bio-editor-close" id="closeBioEditor" aria-label="Close bio editor">
             <span></span>
             <span></span>
           </button>
         </div>
 
-        <textarea class="bio-editor-input" id="bioEditorInput" name="bio" maxlength="150">{{.User.Bio}}</textarea>
+        <div style="padding: 20px;">
+            <label for="avatarInput" style="display: block; margin-bottom: 10px; font-weight: bold;">Change Avatar</label>
+            <input type="file" id="avatarInput" name="avatar" accept="image/jpeg,image/png,image/gif">
+        </div>
+
+        <textarea class="bio-editor-input" id="bioEditorInput" name="bio" maxlength="150" placeholder="Tell us about yourself...">{{.User.Bio}}</textarea>
 
         <div class="bio-editor-footer">
           <span class="bio-character-count" id="bioCharacterCount">0/150</span>

@@ -59,7 +59,7 @@ func (s *Server) RegisterRoutes() http.Handler {
 	mux.Handle("/moderator/request", protected(h.RequestModeratorHandler))
 	mux.Handle("/report", protected(h.ReportTargetHandler))
 	mux.Handle("/profile", protected(h.ProfileHandler))
-	mux.Handle("/profile/update-bio", protected(h.UpdateBioHandler))
+	mux.Handle("/profile/update", protected(h.UpdateProfileHandler))
 
 	// Admin routes
 	mux.Handle("/admin", adminOnly(adminH.Dashboard))

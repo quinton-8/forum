@@ -117,10 +117,10 @@ func (s *service) CreateOAuthUser(email, username, firstName, surname, provider,
 	return nil
 }
 
-func (s *service) UpdateUserBio(userID, bio string) error {
-	_, err := s.db.Exec(`UPDATE users SET bio = ? WHERE id = ?`, bio, userID)
+func (s *service) UpdateUserProfile(userID, bio, avatar string) error {
+	_, err := s.db.Exec(`UPDATE users SET bio = ?, avatar = ? WHERE id = ?`, bio, avatar, userID)
 	if err != nil {
-		return fmt.Errorf("failed to update bio: %w", err)
+		return fmt.Errorf("failed to update profile: %w", err)
 	}
 	return nil
 }

@@ -1,16 +1,16 @@
 package handlers
 
 import (
+	"bytes"
 	"context"
 	"database/sql"
 	"forum/internal/database"
 	"forum/internal/models"
+	"mime/multipart"
 	"net/http"
 	"net/http/httptest"
-	"net/url"
 	"os"
 	"path/filepath"
-	"strings"
 	"testing"
 	"time"
 )
@@ -19,7 +19,7 @@ type mockStore struct {
 	database.Service
 	getAllPostFn         func() ([]models.Post, error)
 	getPostByIDFn        func(id int) (*models.Post, error)
-	createPostFn         func(userID string, title, content string, categories []int) (int, error)
+	createPostFn         func(userID, title, content, imagePath string, categories []int) (int, error)
 	togglePostReactionFn func(postID int, userID string, reaction string) error
 	getAllCategoriesFn   func() ([]models.Category, error)
 }
@@ -36,9 +36,9 @@ func (m *mockStore) GetPostByID(id int) (*models.Post, error) {
 	}
 	return nil, nil
 }
-func (m *mockStore) CreatePost(user string, title, content string, categories []int) (int, error) {
+func (m *mockStore) CreatePost(user, title, content, imagePath string, categories []int) (int, error) {
 	if m.createPostFn != nil {
-		return m.createPostFn(user, title, content, categories)
+		return m.createPostFn(user, title, content, imagePath, categories)
 	}
 	return 0, nil
 }
@@ -78,7 +78,11 @@ func (m *mockStore) CreateUser(email, username, password, firstName, surname, mi
 }
 func (m *mockStore) GetUserByEmail(email string) (*models.User, error) { return nil, nil }
 func (m *mockStore) GetUserByID(id string) (*models.User, error)      { return nil, nil }
-func (m *mockStore) UpdateUserBio(userID, bio string) error           { return nil }
+func (m *mockStore) GetUserByOAuthID(provider, oauthID string) (*models.User, error) { return nil, nil }
+func (m *mockStore) CreateOAuthUser(email, username, firstName, surname, provider, oauthID string) error {
+	return nil
+}
+func (m *mockStore) UpdateUserProfile(userID, bio, avatar string) error { return nil }
 func (m *mockStore) UpdateUserRole(userID, role string) error         { return nil }
 func (m *mockStore) GetAllUsers() ([]models.User, error)              { return nil, nil }
 func (m *mockStore) CreateSession(userID string, expiresAt time.Time) (string, error) {
@@ -86,7 +90,7 @@ func (m *mockStore) CreateSession(userID string, expiresAt time.Time) (string, e
 }
 func (m *mockStore) GetUserBySessionID(sessionID string) (*models.User, error) { return nil, nil }
 func (m *mockStore) DeleteSession(sessionID string) error                     { return nil }
-func (m *mockStore) UpdatePost(id int, title, content string, categoryIDs []int) error {
+func (m *mockStore) UpdatePost(id int, title, content, imagePath string, categoryIDs []int) error {
 	return nil
 }
 func (m *mockStore) DeletePost(id int) error                                      { return nil }
@@ -164,17 +168,21 @@ func TestPostDetailHandler(t *testing.T) {
 func TestCreatePostHandler(t *testing.T) {
 	setupTemplates(t)
 	mock := &mockStore{
-		createPostFn: func(userID string, title, content string, cats []int) (int, error) {
+		createPostFn: func(userID, title, content, imagePath string, cats []int) (int, error) {
 			return 1, nil
 		},
 	}
 	h := NewHandler(mock)
-	values := url.Values{}
-	values.Add("title", "New")
-	values.Add("content", "Content")
-	values.Add("categories", "1")
-	req := httptest.NewRequest("POST", "/posts/create", strings.NewReader(values.Encode()))
-	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+
+	body := &bytes.Buffer{}
+	writer := multipart.NewWriter(body)
+	writer.WriteField("title", "New")
+	writer.WriteField("content", "Content")
+	writer.WriteField("categories", "1")
+	writer.Close()
+
+	req := httptest.NewRequest("POST", "/posts/create", body)
+	req.Header.Set("Content-Type", writer.FormDataContentType())
 	ctx := context.WithValue(req.Context(), models.UserContextKey, &models.User{ID: "u1"})
 	req = req.WithContext(ctx)
 	rr := httptest.NewRecorder()

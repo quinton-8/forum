@@ -28,7 +28,7 @@ type Service interface {
 	GetUserByID(id string) (*models.User, error)
 	GetUserByOAuthID(provider, oauthID string) (*models.User, error)
 	CreateOAuthUser(email, username, firstName, surname, provider, oauthID string) error
-	UpdateUserBio(userID, bio string) error
+	UpdateUserProfile(userID, bio, avatar string) error
 	UpdateUserRole(userID, role string) error
 	GetAllUsers() ([]models.User, error)
 
@@ -38,14 +38,14 @@ type Service interface {
 	DeleteSession(sessionID string) error
 
 	// Post-related methods
-	CreatePost(userID string, title, content string, categoryIDs []int) (int, error)
+	CreatePost(userID string, title, content, imagePath string, categoryIDs []int) (int, error)
 	GetAllPosts() ([]models.Post, error)
 	GetPostByID(id int) (*models.Post, error)
 	GetPostsByUserID(userID string) ([]models.Post, error)
 	GetPostsByCategory(categoryID int) ([]models.Post, error)
 	GetLikedPostsByUserID(userID string) ([]models.Post, error)
 	GetAllCategories() ([]models.Category, error)
-	UpdatePost(id int, title, content string, categoryIDs []int) error
+	UpdatePost(id int, title, content, imagePath string, categoryIDs []int) error
 	DeletePost(id int) error
 
 	// Comment-related methods

@@ -6,15 +6,15 @@ import (
 	"forum/internal/models"
 )
 
-func (s *service) CreatePost(userID string, title, content string, categoryIDs []int) (int, error) {
+func (s *service) CreatePost(userID string, title, content, imagePath string, categoryIDs []int) (int, error) {
 	tx, err := s.db.Begin()
 	if err != nil {
 		return 0, err
 	}
 	defer tx.Rollback()
 
-	query := `INSERT INTO posts (user_id, title, content) VALUES (?, ?, ?)`
-	result, err := tx.Exec(query, userID, title, content)
+	query := `INSERT INTO posts (user_id, title, content, image_path) VALUES (?, ?, ?, ?)`
+	result, err := tx.Exec(query, userID, title, content, imagePath)
 	if err != nil {
 		return 0, err
 	}
@@ -41,7 +41,7 @@ func (s *service) CreatePost(userID string, title, content string, categoryIDs [
 func (s *service) GetAllPosts() ([]models.Post, error) {
 	query := `
 	SELECT 
-		p.id, p.user_id, u.username, p.title, p.content, p.created_at,
+		p.id, p.user_id, u.username, u.avatar, p.title, p.content, p.image_path, p.created_at,
 		(SELECT COUNT(*) FROM post_reactions WHERE post_id = p.id AND type = 'like') as likes,
 		(SELECT COUNT(*) FROM post_reactions WHERE post_id = p.id AND type = 'dislike') as dislikes
 	FROM posts p
@@ -64,7 +64,7 @@ func (s *service) GetAllPosts() ([]models.Post, error) {
 func (s *service) GetPostByID(id int) (*models.Post, error) {
 	query := `
 	SELECT 
-		p.id, p.user_id, u.username, p.title, p.content, p.created_at,
+		p.id, p.user_id, u.username, u.avatar, p.title, p.content, p.image_path, p.created_at,
 		(SELECT COUNT(*) FROM post_reactions WHERE post_id = p.id AND type = 'like') as likes,
 		(SELECT COUNT(*) FROM post_reactions WHERE post_id = p.id AND type = 'dislike') as dislikes
 	FROM posts p
@@ -72,13 +72,16 @@ func (s *service) GetPostByID(id int) (*models.Post, error) {
 	WHERE p.id = ?`
 
 	var p models.Post
-	err := s.db.QueryRow(query, id).Scan(&p.ID, &p.UserID, &p.Username, &p.Title, &p.Content, &p.CreatedAt, &p.Likes, &p.Dislikes)
+	var avatar, imagePath sql.NullString
+	err := s.db.QueryRow(query, id).Scan(&p.ID, &p.UserID, &p.Username, &avatar, &p.Title, &p.Content, &imagePath, &p.CreatedAt, &p.Likes, &p.Dislikes)
 	if err == sql.ErrNoRows {
 		return nil, nil
 	}
 	if err != nil {
 		return nil, err
 	}
+	p.AuthorAvatar = avatar.String
+	p.ImagePath = imagePath.String
 
 	categories, err := s.getPostCategories(p.ID)
 	if err != nil {
@@ -122,7 +125,7 @@ func (s *service) getPostCategories(postID int) ([]string, error) {
 func (s *service) GetPostsByUserID(userID string) ([]models.Post, error) {
 	query := `
 	SELECT 
-		p.id, p.user_id, u.username, p.title, p.content, p.created_at,
+		p.id, p.user_id, u.username, u.avatar, p.title, p.content, p.image_path, p.created_at,
 		(SELECT COUNT(*) FROM post_reactions WHERE post_id = p.id AND type = 'like') as likes,
 		(SELECT COUNT(*) FROM post_reactions WHERE post_id = p.id AND type = 'dislike') as dislikes
 	FROM posts p
@@ -142,7 +145,7 @@ func (s *service) GetPostsByUserID(userID string) ([]models.Post, error) {
 func (s *service) GetPostsByCategory(categoryID int) ([]models.Post, error) {
 	query := `
 	SELECT 
-		p.id, p.user_id, u.username, p.title, p.content, p.created_at,
+		p.id, p.user_id, u.username, u.avatar, p.title, p.content, p.image_path, p.created_at,
 		(SELECT COUNT(*) FROM post_reactions WHERE post_id = p.id AND type = 'like') as likes,
 		(SELECT COUNT(*) FROM post_reactions WHERE post_id = p.id AND type = 'dislike') as dislikes
 	FROM posts p
@@ -163,7 +166,7 @@ func (s *service) GetPostsByCategory(categoryID int) ([]models.Post, error) {
 func (s *service) GetLikedPostsByUserID(userID string) ([]models.Post, error) {
 	query := `
 	SELECT 
-		p.id, p.user_id, u.username, p.title, p.content, p.created_at,
+		p.id, p.user_id, u.username, u.avatar, p.title, p.content, p.image_path, p.created_at,
 		(SELECT COUNT(*) FROM post_reactions WHERE post_id = p.id AND type = 'like') as likes,
 		(SELECT COUNT(*) FROM post_reactions WHERE post_id = p.id AND type = 'dislike') as dislikes
 	FROM posts p
@@ -185,10 +188,13 @@ func (s *service) scanPosts(rows *sql.Rows) ([]models.Post, error) {
 	var posts []models.Post
 	for rows.Next() {
 		var p models.Post
-		err := rows.Scan(&p.ID, &p.UserID, &p.Username, &p.Title, &p.Content, &p.CreatedAt, &p.Likes, &p.Dislikes)
+		var avatar, imagePath sql.NullString
+		err := rows.Scan(&p.ID, &p.UserID, &p.Username, &avatar, &p.Title, &p.Content, &imagePath, &p.CreatedAt, &p.Likes, &p.Dislikes)
 		if err != nil {
 			return nil, err
 		}
+		p.AuthorAvatar = avatar.String
+		p.ImagePath = imagePath.String
 		categories, err := s.getPostCategories(p.ID)
 		if err != nil {
 			return nil, err
@@ -208,7 +214,7 @@ func (s *service) CreateComment(postID int, userID string, content string) error
 func (s *service) GetCommentsByPostID(postID int) ([]models.Comment, error) {
 	query := `
 	SELECT 
-		c.id, c.post_id, c.user_id, u.username, c.content, c.created_at,
+		c.id, c.post_id, c.user_id, u.username, u.avatar, c.content, c.created_at,
 		(SELECT COUNT(*) FROM comment_reactions WHERE comment_id = c.id AND type = 'like') as likes,
 		(SELECT COUNT(*) FROM comment_reactions WHERE comment_id = c.id AND type = 'dislike') as dislikes
 	FROM comments c
@@ -225,10 +231,12 @@ func (s *service) GetCommentsByPostID(postID int) ([]models.Comment, error) {
 	var comments []models.Comment
 	for rows.Next() {
 		var cm models.Comment
-		err := rows.Scan(&cm.ID, &cm.PostID, &cm.UserID, &cm.Username, &cm.Content, &cm.CreatedAt, &cm.Likes, &cm.Dislikes)
+		var avatar sql.NullString
+		err := rows.Scan(&cm.ID, &cm.PostID, &cm.UserID, &cm.Username, &avatar, &cm.Content, &cm.CreatedAt, &cm.Likes, &cm.Dislikes)
 		if err != nil {
 			return nil, err
 		}
+		cm.AuthorAvatar = avatar.String
 		comments = append(comments, cm)
 	}
 	return comments, nil
@@ -237,7 +245,7 @@ func (s *service) GetCommentsByPostID(postID int) ([]models.Comment, error) {
 func (s *service) GetCommentByID(id int) (*models.Comment, error) {
 	query := `
 	SELECT 
-		c.id, c.post_id, c.user_id, u.username, c.content, c.created_at,
+		c.id, c.post_id, c.user_id, u.username, u.avatar, c.content, c.created_at,
 		(SELECT COUNT(*) FROM comment_reactions WHERE comment_id = c.id AND type = 'like') as likes,
 		(SELECT COUNT(*) FROM comment_reactions WHERE comment_id = c.id AND type = 'dislike') as dislikes
 	FROM comments c
@@ -245,13 +253,15 @@ func (s *service) GetCommentByID(id int) (*models.Comment, error) {
 	WHERE c.id = ?`
 
 	var cm models.Comment
-	err := s.db.QueryRow(query, id).Scan(&cm.ID, &cm.PostID, &cm.UserID, &cm.Username, &cm.Content, &cm.CreatedAt, &cm.Likes, &cm.Dislikes)
+	var avatar sql.NullString
+	err := s.db.QueryRow(query, id).Scan(&cm.ID, &cm.PostID, &cm.UserID, &cm.Username, &avatar, &cm.Content, &cm.CreatedAt, &cm.Likes, &cm.Dislikes)
 	if err == sql.ErrNoRows {
 		return nil, nil
 	}
 	if err != nil {
 		return nil, err
 	}
+	cm.AuthorAvatar = avatar.String
 	return &cm, nil
 }
 
@@ -313,13 +323,13 @@ func (s *service) GetAllCategories() ([]models.Category, error) {
 	return categories, nil
 }
 
-func (s *service) UpdatePost(id int, title, content string, categoryIDs []int) error {
+func (s *service) UpdatePost(id int, title, content, imagePath string, categoryIDs []int) error {
 	tx, err := s.db.Begin()
 	if err != nil {
 		return err
 	}
 
-	_, err = tx.Exec(`UPDATE posts SET title = ?, content = ? WHERE id = ?`, title, content, id)
+	_, err = tx.Exec(`UPDATE posts SET title = ?, content = ?, image_path = ? WHERE id = ?`, title, content, imagePath, id)
 	if err != nil {
 		tx.Rollback()
 		return err

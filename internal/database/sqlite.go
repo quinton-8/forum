@@ -39,6 +39,7 @@ func migrate(db *sql.DB) error {
 		user_id    TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
 		title      TEXT NOT NULL,
 		content    TEXT NOT NULL,
+		image_path TEXT,
 		created_at DATETIME DEFAULT CURRENT_TIMESTAMP
 	);
 
@@ -98,7 +99,9 @@ func migrate(db *sql.DB) error {
 	for _, col := range columns {
 		_, _ = db.Exec(fmt.Sprintf("ALTER TABLE users ADD COLUMN %s TEXT UNIQUE", col))
 	}
-	_, _ = db.Exec("ALTER TABLE users ALTER COLUMN password DROP NOT NULL") // SQLite doesn't support ALTER COLUMN DROP NOT NULL easily.
+	_, _ = db.Exec("ALTER TABLE posts ADD COLUMN image_path TEXT")
+	_, _ = db.Exec("ALTER TABLE users ALTER COLUMN password DROP NOT NULL")
+ // SQLite doesn't support ALTER COLUMN DROP NOT NULL easily.
 	// Actually SQLite allows nulls by default if not specified. 
 	// But existing columns might be NOT NULL.
 	// Most reliable way in SQLite to change NOT NULL is to recreate table, but that's overkill for now.
