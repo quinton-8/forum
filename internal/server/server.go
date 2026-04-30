@@ -8,8 +8,6 @@ import (
 	"strconv"
 	"time"
 
-	_ "github.com/joho/godotenv/autoload"
-
 	"forum/internal/database"
 )
 

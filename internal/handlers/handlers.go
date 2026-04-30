@@ -20,13 +20,15 @@ func NewHandler(db database.Service) *Handler {
 }
 
 type TemplateData struct {
-	User       *models.User
-	Posts      []models.Post
-	Post       *models.Post
-	Categories []models.Category
-	Form       interface{}
+	User              *models.User
+	Users             []models.User
+	Posts             []models.Post
+	Post              *models.Post
+	Categories        []models.Category
+	ModeratorRequests []models.ModeratorRequest
+	Reports           []models.Report
+	Form              interface{}
 }
-
 func (h *Handler) Render(w http.ResponseWriter, r *http.Request, name string, data *TemplateData) {
 	if data == nil {
 		data = &TemplateData{}

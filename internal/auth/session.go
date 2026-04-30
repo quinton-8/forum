@@ -44,3 +44,30 @@ func Require(next http.HandlerFunc) http.HandlerFunc {
 		next(w, r)
 	}
 }
+
+func RequireRole(roles ...string) func(http.HandlerFunc) http.HandlerFunc {
+	return func(next http.HandlerFunc) http.HandlerFunc {
+		return func(w http.ResponseWriter, r *http.Request) {
+			user, ok := r.Context().Value(models.UserContextKey).(*models.User)
+			if !ok {
+				http.Redirect(w, r, "/login", http.StatusSeeOther)
+				return
+			}
+
+			allowed := false
+			for _, role := range roles {
+				if user.Role == role {
+					allowed = true
+					break
+				}
+			}
+
+			if !allowed {
+				http.Error(w, "Forbidden: insufficient permissions", http.StatusForbidden)
+				return
+			}
+
+			next(w, r)
+		}
+	}
+}

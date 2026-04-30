@@ -13,6 +13,9 @@
             <a href="/">Home</a>
             {{if .User}}
                 <a href="/profile">Profile ({{.User.Username}})</a>
+                {{if eq .User.Role "admin"}}
+                    <a href="/admin">Admin</a>
+                {{end}}
                 <a href="/posts/create">New Post</a>
                 <form action="/logout" method="POST" style="display:inline;">
                     <button type="submit">Logout</button>

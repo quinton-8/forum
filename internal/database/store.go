@@ -13,7 +13,6 @@ import (
 
 	"forum/internal/models"
 
-	_ "github.com/joho/godotenv/autoload"
 	_ "github.com/mattn/go-sqlite3"
 )
 
@@ -27,7 +26,11 @@ type Service interface {
 	CreateUser(email, username, password, firstName, surname, middleName string) error
 	GetUserByEmail(email string) (*models.User, error)
 	GetUserByID(id string) (*models.User, error)
-	UpdateUserBio(userID, bio string) error
+	GetUserByOAuthID(provider, oauthID string) (*models.User, error)
+	CreateOAuthUser(email, username, firstName, surname, provider, oauthID string) error
+	UpdateUserProfile(userID, bio, avatar string) error
+	UpdateUserRole(userID, role string) error
+	GetAllUsers() ([]models.User, error)
 
 	// Session-related methods
 	CreateSession(userID string, expiresAt time.Time) (string, error)
@@ -35,21 +38,35 @@ type Service interface {
 	DeleteSession(sessionID string) error
 
 	// Post-related methods
-	CreatePost(userID string, title, content string, categoryIDs []int) (int, error)
+	CreatePost(userID string, title, content, imagePath string, categoryIDs []int) (int, error)
 	GetAllPosts() ([]models.Post, error)
 	GetPostByID(id int) (*models.Post, error)
 	GetPostsByUserID(userID string) ([]models.Post, error)
 	GetPostsByCategory(categoryID int) ([]models.Post, error)
 	GetLikedPostsByUserID(userID string) ([]models.Post, error)
 	GetAllCategories() ([]models.Category, error)
+	UpdatePost(id int, title, content, imagePath string, categoryIDs []int) error
+	DeletePost(id int) error
 
 	// Comment-related methods
 	CreateComment(postID int, userID string, content string) error
 	GetCommentsByPostID(postID int) ([]models.Comment, error)
+	GetCommentByID(id int) (*models.Comment, error)
+	UpdateComment(id int, content string) error
+	DeleteComment(id int) error
 
 	// Reaction-related methods
 	TogglePostReaction(postID int, userID string, reactionType string) error
 	ToggleCommentReaction(commentID int, userID string, reactionType string) error
+
+	// Moderation-related methods
+	CreateModeratorRequest(userID string) error
+	GetPendingModeratorRequests() ([]models.ModeratorRequest, error)
+	UpdateModeratorRequestStatus(requestID int, status string) error
+
+	CreateReport(reporterID string, postID, commentID *int, reason string) error
+	GetPendingReports() ([]models.Report, error)
+	UpdateReportStatus(reportID int, status string) error
 }
 
 type service struct {

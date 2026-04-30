@@ -14,3 +14,7 @@ func SessionMiddleware(db database.Service, next http.Handler) http.Handler {
 func RequireAuth(next http.HandlerFunc) http.HandlerFunc {
 	return auth.Require(next)
 }
+
+func RequireRole(roles ...string) func(http.HandlerFunc) http.HandlerFunc {
+	return auth.RequireRole(roles...)
+}

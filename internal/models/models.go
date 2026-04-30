@@ -10,8 +10,11 @@ type User struct {
     Email      string
     Username   string
     Password   string
+    GoogleID   string
+    GitHubID   string
     Bio        string
     Avatar     string
+    Role       string
     CreatedAt  time.Time
 }
 
@@ -27,27 +30,49 @@ type Category struct {
 }
 
 type Post struct {
-	ID         int
-	UserID     string
-	Username   string
-	Title      string
-	Content    string
-	Categories []string
-	Comments   []Comment
-	Likes      int
-	Dislikes   int
-	CreatedAt  time.Time
+	ID           int
+	UserID       string
+	Username     string
+	AuthorAvatar string
+	Title        string
+	Content      string
+	ImagePath    string
+	Categories   []string
+	Comments     []Comment
+	Likes        int
+	Dislikes     int
+	CreatedAt    time.Time
 }
 
 type Comment struct {
+	ID           int
+	PostID       int
+	UserID       string
+	Username     string
+	AuthorAvatar string
+	Content      string
+	Likes        int
+	Dislikes     int
+	CreatedAt    time.Time
+}
+
+type ModeratorRequest struct {
 	ID        int
-	PostID    int
 	UserID    string
 	Username  string
-	Content   string
-	Likes     int
-	Dislikes  int
+	Status    string
 	CreatedAt time.Time
+}
+
+type Report struct {
+	ID          int
+	ReporterID  string
+	Reporter    string
+	PostID      *int
+	CommentID   *int
+	Reason      string
+	Status      string
+	CreatedAt   time.Time
 }
 
 type ContextKey string

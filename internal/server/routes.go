@@ -11,6 +11,8 @@ import (
 func (s *Server) RegisterRoutes() http.Handler {
 	h := handlers.NewHandler(s.db)
 	authH := handlers.NewAuthHandler(s.db)
+	adminH := handlers.NewAdminHandler(s.db)
+	oauthH := handlers.NewOAuthHandler(s.db)
 	mux := http.NewServeMux()
 
 	// Helper for session loading
@@ -23,10 +25,21 @@ func (s *Server) RegisterRoutes() http.Handler {
 		return handlers.SessionMiddleware(s.db, handlers.RequireAuth(next))
 	}
 
+	// Helper for admin only routes
+	adminOnly := func(next http.HandlerFunc) http.Handler {
+		return handlers.SessionMiddleware(s.db, handlers.RequireRole("admin")(next))
+	}
+
 	// Auth routes
 	mux.HandleFunc("/register", authH.Register)
 	mux.HandleFunc("/login", authH.Login)
 	mux.HandleFunc("/logout", authH.Logout)
+
+	// OAuth routes
+	mux.Handle("/login/google", session(oauthH.GoogleLogin))
+	mux.Handle("/login/google/callback", session(oauthH.GoogleCallback))
+	mux.Handle("/login/github", session(oauthH.GitHubLogin))
+	mux.Handle("/login/github/callback", session(oauthH.GitHubCallback))
 
 	// Public routes
 	mux.Handle("/", session(h.HomeHandler))
@@ -36,11 +49,23 @@ func (s *Server) RegisterRoutes() http.Handler {
 
 	// Protected routes
 	mux.Handle("/posts/create", protected(h.CreatePostHandler))
+	mux.Handle("/posts/update", protected(h.UpdatePostHandler))
 	mux.Handle("/comments/create", protected(h.CreateCommentHandler))
+	mux.Handle("/comments/update", protected(h.UpdateCommentHandler))
 	mux.Handle("/reactions/post", protected(h.ReactionHandler))
 	mux.Handle("/reactions/comment", protected(h.ReactionHandler))
+	mux.Handle("/posts/delete", protected(h.DeletePostHandler))
+	mux.Handle("/comments/delete", protected(h.DeleteCommentHandler))
+	mux.Handle("/moderator/request", protected(h.RequestModeratorHandler))
+	mux.Handle("/report", protected(h.ReportTargetHandler))
 	mux.Handle("/profile", protected(h.ProfileHandler))
-	mux.Handle("/profile/update-bio", protected(h.UpdateBioHandler))
+	mux.Handle("/profile/update", protected(h.UpdateProfileHandler))
+
+	// Admin routes
+	mux.Handle("/admin", adminOnly(adminH.Dashboard))
+	mux.Handle("/admin/update-role", adminOnly(adminH.UpdateRole))
+	mux.Handle("/admin/moderator-request", adminOnly(adminH.UpdateModeratorRequest))
+	mux.Handle("/admin/report", adminOnly(adminH.UpdateReport))
 
 	// Static files
 	mux.Handle("/static/", http.StripPrefix("/static/", http.FileServer(http.Dir("ui/static"))))

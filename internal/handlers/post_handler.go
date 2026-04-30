@@ -15,7 +15,7 @@ func (h *Handler) HomeHandler(w http.ResponseWriter, r *http.Request) {
 
 	posts, err := h.db.GetAllPosts()
 	if err != nil {
-		http.Error(w, "Failed to retrieve posts", http.StatusInternalServerError)
+		http.Error(w, "Failed to retrieve posts: "+err.Error(), http.StatusInternalServerError)
 		return
 	}
 
@@ -70,6 +70,9 @@ func (h *Handler) CreatePostHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	// Limit request size
+	r.Body = http.MaxBytesReader(w, r.Body, MaxUploadSize+1024*1024)
+
 	user, ok := r.Context().Value(models.UserContextKey).(*models.User)
 	if !ok {
 		http.Error(w, "Unauthorized", http.StatusUnauthorized)
@@ -85,6 +88,12 @@ func (h *Handler) CreatePostHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	imagePath, err := h.saveUpload(r, "image", "posts")
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusBadRequest)
+		return
+	}
+
 	var categoryIDs []int
 	for _, idStr := range categoryIDsStr {
 		if id, err := strconv.Atoi(idStr); err == nil {
@@ -92,13 +101,69 @@ func (h *Handler) CreatePostHandler(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 
-	_, err := h.db.CreatePost(user.ID, title, content, categoryIDs)
+	_, err = h.db.CreatePost(user.ID, title, content, imagePath, categoryIDs)
 	if err != nil {
 		http.Error(w, "Failed to create post", http.StatusInternalServerError)
 		return
 	}
 
 	http.Redirect(w, r, "/", http.StatusSeeOther)
+}
+
+func (h *Handler) UpdatePostHandler(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPost {
+		http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
+		return
+	}
+
+	r.Body = http.MaxBytesReader(w, r.Body, MaxUploadSize+1024*1024)
+
+	user, ok := r.Context().Value(models.UserContextKey).(*models.User)
+	if !ok {
+		http.Error(w, "Unauthorized", http.StatusUnauthorized)
+		return
+	}
+
+	id, _ := strconv.Atoi(r.FormValue("post_id"))
+	post, err := h.db.GetPostByID(id)
+	if err != nil || post == nil {
+		http.Error(w, "Post not found", http.StatusNotFound)
+		return
+	}
+
+	if post.UserID != user.ID && user.Role != "admin" && user.Role != "moderator" {
+		http.Error(w, "Forbidden", http.StatusForbidden)
+		return
+	}
+
+	title := r.FormValue("title")
+	content := r.FormValue("content")
+	categoryIDsStr := r.Form["categories"]
+
+	if title == "" || content == "" || len(categoryIDsStr) == 0 {
+		http.Error(w, "Title, content, and at least one category are required", http.StatusBadRequest)
+		return
+	}
+
+	imagePath := post.ImagePath
+	newImagePath, err := h.saveUpload(r, "image", "posts")
+	if err == nil && newImagePath != "" {
+		imagePath = newImagePath
+	}
+
+	var categoryIDs []int
+	for _, idStr := range categoryIDsStr {
+		if id, err := strconv.Atoi(idStr); err == nil {
+			categoryIDs = append(categoryIDs, id)
+		}
+	}
+
+	if err := h.db.UpdatePost(id, title, content, imagePath, categoryIDs); err != nil {
+		http.Error(w, "Failed to update post", http.StatusInternalServerError)
+		return
+	}
+
+	http.Redirect(w, r, "/posts/"+strconv.Itoa(id), http.StatusSeeOther)
 }
 
 func (h *Handler) CreateCommentHandler(w http.ResponseWriter, r *http.Request) {
@@ -206,11 +271,13 @@ func (h *Handler) ProfileHandler(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
-func (h *Handler) UpdateBioHandler(w http.ResponseWriter, r *http.Request) {
+func (h *Handler) UpdateProfileHandler(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodPost {
 		http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
 		return
 	}
+
+	r.Body = http.MaxBytesReader(w, r.Body, MaxUploadSize+1024*1024)
 
 	user, ok := r.Context().Value(models.UserContextKey).(*models.User)
 	if !ok {
@@ -224,11 +291,192 @@ func (h *Handler) UpdateBioHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	err := h.db.UpdateUserBio(user.ID, bio)
+	avatar := user.Avatar
+	newAvatar, err := h.saveUpload(r, "avatar", "avatars")
+	if err == nil && newAvatar != "" {
+		avatar = newAvatar
+	}
+
+	err = h.db.UpdateUserProfile(user.ID, bio, avatar)
 	if err != nil {
-		http.Error(w, "Failed to update bio", http.StatusInternalServerError)
+		http.Error(w, "Failed to update profile", http.StatusInternalServerError)
 		return
 	}
 
 	http.Redirect(w, r, "/profile", http.StatusSeeOther)
+}
+
+func (h *Handler) DeletePostHandler(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPost {
+		http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
+		return
+	}
+
+	user, ok := r.Context().Value(models.UserContextKey).(*models.User)
+	if !ok {
+		http.Error(w, "Unauthorized", http.StatusUnauthorized)
+		return
+	}
+
+	id, _ := strconv.Atoi(r.FormValue("post_id"))
+	post, err := h.db.GetPostByID(id)
+	if err != nil || post == nil {
+		http.Error(w, "Post not found", http.StatusNotFound)
+		return
+	}
+
+	// Authorization check: Author, Admin, or Moderator
+	if post.UserID != user.ID && user.Role != "admin" && user.Role != "moderator" {
+		http.Error(w, "Forbidden", http.StatusForbidden)
+		return
+	}
+
+	if err := h.db.DeletePost(id); err != nil {
+		http.Error(w, "Failed to delete post", http.StatusInternalServerError)
+		return
+	}
+
+	http.Redirect(w, r, "/", http.StatusSeeOther)
+}
+
+func (h *Handler) DeleteCommentHandler(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPost {
+		http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
+		return
+	}
+
+	user, ok := r.Context().Value(models.UserContextKey).(*models.User)
+	if !ok {
+		http.Error(w, "Unauthorized", http.StatusUnauthorized)
+		return
+	}
+
+	id, _ := strconv.Atoi(r.FormValue("comment_id"))
+	comment, err := h.db.GetCommentByID(id)
+	if err != nil || comment == nil {
+		http.Error(w, "Comment not found", http.StatusNotFound)
+		return
+	}
+
+	// Authorization check: Author, Admin, or Moderator
+	if comment.UserID != user.ID && user.Role != "admin" && user.Role != "moderator" {
+		http.Error(w, "Forbidden", http.StatusForbidden)
+		return
+	}
+
+	if err := h.db.DeleteComment(id); err != nil {
+		http.Error(w, "Failed to delete comment", http.StatusInternalServerError)
+		return
+	}
+
+	http.Redirect(w, r, r.Header.Get("Referer"), http.StatusSeeOther)
+}
+
+func (h *Handler) UpdateCommentHandler(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPost {
+		http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
+		return
+	}
+
+	user, ok := r.Context().Value(models.UserContextKey).(*models.User)
+	if !ok {
+		http.Error(w, "Unauthorized", http.StatusUnauthorized)
+		return
+	}
+
+	id, _ := strconv.Atoi(r.FormValue("comment_id"))
+	comment, err := h.db.GetCommentByID(id)
+	if err != nil || comment == nil {
+		http.Error(w, "Comment not found", http.StatusNotFound)
+		return
+	}
+
+	if comment.UserID != user.ID && user.Role != "admin" && user.Role != "moderator" {
+		http.Error(w, "Forbidden", http.StatusForbidden)
+		return
+	}
+
+	content := r.FormValue("content")
+	if content == "" {
+		http.Error(w, "Content is required", http.StatusBadRequest)
+		return
+	}
+
+	if err := h.db.UpdateComment(id, content); err != nil {
+		http.Error(w, "Failed to update comment", http.StatusInternalServerError)
+		return
+	}
+
+	http.Redirect(w, r, r.Header.Get("Referer"), http.StatusSeeOther)
+}
+
+func (h *Handler) RequestModeratorHandler(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPost {
+		http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
+		return
+	}
+
+	user, ok := r.Context().Value(models.UserContextKey).(*models.User)
+	if !ok {
+		http.Error(w, "Unauthorized", http.StatusUnauthorized)
+		return
+	}
+
+	if user.Role != "user" {
+		http.Error(w, "Already a moderator or admin", http.StatusBadRequest)
+		return
+	}
+
+	err := h.db.CreateModeratorRequest(user.ID)
+	if err != nil {
+		http.Error(w, "Failed to create request", http.StatusInternalServerError)
+		return
+	}
+
+	http.Redirect(w, r, "/profile", http.StatusSeeOther)
+}
+
+func (h *Handler) ReportTargetHandler(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPost {
+		http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
+		return
+	}
+
+	user, ok := r.Context().Value(models.UserContextKey).(*models.User)
+	if !ok {
+		http.Error(w, "Unauthorized", http.StatusUnauthorized)
+		return
+	}
+
+	postIDStr := r.FormValue("post_id")
+	commentIDStr := r.FormValue("comment_id")
+	reason := r.FormValue("reason")
+
+	if reason == "" {
+		http.Error(w, "Reason is required", http.StatusBadRequest)
+		return
+	}
+
+	var postID, commentID *int
+	if postIDStr != "" {
+		id, _ := strconv.Atoi(postIDStr)
+		postID = &id
+	}
+	if commentIDStr != "" {
+		id, _ := strconv.Atoi(commentIDStr)
+		commentID = &id
+	}
+
+	if postID == nil && commentID == nil {
+		http.Error(w, "Post or Comment ID required", http.StatusBadRequest)
+		return
+	}
+
+	err := h.db.CreateReport(user.ID, postID, commentID, reason)
+	if err != nil {
+		http.Error(w, "Failed to create report", http.StatusInternalServerError)
+		return
+	}
+
+	http.Redirect(w, r, r.Header.Get("Referer"), http.StatusSeeOther)
 }

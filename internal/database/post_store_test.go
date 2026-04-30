@@ -38,7 +38,7 @@ func TestCreatePost(t *testing.T) {
         t.Fatalf("failed to create user: %v", err)
     }
 
-    postID, err := s.CreatePost(userID, "Test Title", "Test Content", []int{1, 2})
+    postID, err := s.CreatePost(userID, "Test Title", "Test Content", "", []int{1, 2})
     if err != nil {
         t.Errorf("CreatePost failed: %v", err)
     }
@@ -59,11 +59,11 @@ func TestGetAllPosts(t *testing.T) {
         t.Fatalf("failed to create user: %v", err)
     }
     
-    _, err = s.CreatePost(userID, "Post 1", "Content 1", []int{1})
+    _, err = s.CreatePost(userID, "Post 1", "Content 1", "", []int{1})
     if err != nil {
         t.Fatalf("failed to create post 1: %v", err)
     }
-    _, err = s.CreatePost(userID, "Post 2", "Content 2", []int{2})
+    _, err = s.CreatePost(userID, "Post 2", "Content 2", "", []int{2})
     if err != nil {
         t.Fatalf("failed to create post 2: %v", err)
     }
@@ -89,7 +89,7 @@ func TestTogglePostReaction(t *testing.T) {
         t.Fatalf("failed to create user: %v", err)
     }
     
-    postID, err := s.CreatePost(userID, "Title", "Content", []int{1})
+    postID, err := s.CreatePost(userID, "Title", "Content", "", []int{1})
     if err != nil {
         t.Fatalf("failed to create post: %v", err)
     }

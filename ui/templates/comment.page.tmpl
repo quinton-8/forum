@@ -8,7 +8,11 @@
         <article class="feed-post-card">
           <div class="feed-post-header">
             <div class="feed-user-group">
-              <div class="feed-avatar"></div>
+              <div class="feed-avatar" style="overflow: hidden; display: flex; align-items: center; justify-content: center; background: #eee;">
+                {{if .Post.AuthorAvatar}}
+                <img src="{{.Post.AuthorAvatar}}" alt="Avatar" style="width: 100%; height: 100%; object-fit: cover;">
+                {{end}}
+              </div>
               <div>
                 <h2 class="feed-user-name">{{.Post.Username}}</h2>
                 <p class="feed-post-time">{{.Post.CreatedAt.Format "Jan 02, 2006 15:04"}}</p>
@@ -20,6 +24,9 @@
             <h3 class="feed-post-title-detail">
               {{.Post.Title}}
             </h3>
+            {{if .Post.ImagePath}}
+            <img src="{{.Post.ImagePath}}" alt="Post Image" style="max-width: 100%; border-radius: 8px; margin: 15px 0;">
+            {{end}}
             <p class="feed-post-text">
               {{.Post.Content}}
             </p>
@@ -54,7 +61,11 @@
             <article class="comment-item-card" data-comment-id="{{.ID}}">
               <div class="comment-item-top">
                 <div class="feed-user-group">
-                  <div class="feed-avatar"></div>
+                  <div class="feed-avatar" style="overflow: hidden; display: flex; align-items: center; justify-content: center; background: #eee;">
+                    {{if .AuthorAvatar}}
+                    <img src="{{.AuthorAvatar}}" alt="Avatar" style="width: 100%; height: 100%; object-fit: cover;">
+                    {{end}}
+                  </div>
                   <div>
                     <h3 class="feed-user-name">{{.Username}}</h3>
                     <p class="feed-post-time">{{.CreatedAt.Format "Jan 02, 2006 15:04"}}</p>
