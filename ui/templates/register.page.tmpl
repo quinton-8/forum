@@ -8,30 +8,37 @@
     <h2 class="app-name">forum</h2>
 
     <form class="auth-card" action="/register" method="POST">
-        
+        <!-- ADD THIS ERROR BLOCK -->
+        {{if .Error}}
+            <div class="error-message">
+                ⚠️ {{.Error}}
+            </div>
+        {{end}}
+        <!-- END ERROR BLOCK -->
+
         <div class="input-group">
             <div class="input-tab-label">First Name</div>
-            <input type="text" name="first_name" class="input-field" required>
+            <input type="text" name="first_name" class="input-field">
         </div>
 
         <div class="input-group">
             <div class="input-tab-label">Surname</div>
-            <input type="text" name="surname" class="input-field" required>
+            <input type="text" name="surname" class="input-field">
         </div>
 
         <div class="input-group">
             <div class="input-tab-label">Username</div>
-            <input type="text" name="username" class="input-field" required>
+            <input type="text" name="username" class="input-field">
         </div>
 
         <div class="input-group">
             <div class="input-tab-label">Email</div>
-            <input type="email" name="email" class="input-field" required>
+            <input type="email" name="email" class="input-field">
         </div>
 
         <div class="input-group">
             <div class="input-tab-label">Password</div>
-            <input type="password" name="password" class="input-field" required>
+            <input type="password" name="password" class="input-field">
         </div>
 
         <button type="submit" class="btn-submit">SUBMIT</button>
