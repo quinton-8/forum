@@ -67,6 +67,8 @@ type Service interface {
 	CreateReport(reporterID string, postID, commentID *int, reason string) error
 	GetPendingReports() ([]models.Report, error)
 	UpdateReportStatus(reportID int, status string) error
+
+	Exec(query string, args ...any) (sql.Result, error)
 }
 
 type service struct {
@@ -151,3 +153,10 @@ func (s *service) Close() error {
 func (s *service) GetDB() *sql.DB {
 	return s.db
 }
+
+func (s *service) Exec(query string, args ...any) (sql.Result, error) {
+    // Assuming your struct has a field named 'db' that holds the *sql.DB connection. 
+    // If your field is named differently (e.g., 'DB' or 'connection'), change 's.db' to match.
+    return s.db.Exec(query, args...)
+}
+
