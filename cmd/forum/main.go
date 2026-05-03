@@ -3,8 +3,8 @@ package main
 import (
 	"context"
 	"fmt"
-	"log"
 	"net/http"
+	"os"
 	"os/signal"
 	"syscall"
 	"time"
@@ -20,7 +20,7 @@ func gracefulShutdown(apiServer *http.Server, done chan bool) {
 	// Listen for the interrupt signal.
 	<-ctx.Done()
 
-	log.Println("shutting down gracefully, press Ctrl+C again to force")
+	fmt.Println("\nReceived shutdown signal. Initiating graceful shutdown...")
 	stop() // Allow Ctrl+C to force shutdown
 
 	// The context is used to inform the server it has 5 seconds to finish
@@ -28,10 +28,10 @@ func gracefulShutdown(apiServer *http.Server, done chan bool) {
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
 	if err := apiServer.Shutdown(ctx); err != nil {
-		log.Printf("Server forced to shutdown with error: %v", err)
+		fmt.Printf("Error during server shutdown: %v\n", err)
 	}
 
-	log.Println("Server exiting")
+	fmt.Println("Server successfully stopped.")
 
 	// Notify the main goroutine that the shutdown is complete
 	done <- true
@@ -46,12 +46,16 @@ func main() {
 	// Run graceful shutdown in a separate goroutine
 	go gracefulShutdown(server, done)
 
+	fmt.Printf("Server is starting on http://localhost%s\n", server.Addr)
+	fmt.Println("Press Ctrl+C to shut down.")
+
 	err := server.ListenAndServe()
 	if err != nil && err != http.ErrServerClosed {
-		panic(fmt.Sprintf("http server error: %s", err))
+		fmt.Printf("Fatal error: server failed to start: %v\n", err)
+		os.Exit(1)
 	}
 
 	// Wait for the graceful shutdown to complete
 	<-done
-	log.Println("Graceful shutdown complete.")
+	fmt.Println("Graceful shutdown complete. Goodbye!")
 }

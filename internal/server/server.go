@@ -23,11 +23,16 @@ func NewServer() *http.Server {
 		portStr = "8080"
 	}
 	port, _ := strconv.Atoi(portStr)
+
 	db := database.New()
+	
+	fmt.Printf("Starting forum server...\n")
+	fmt.Printf("Connecting to database...\n")
 	if err := db.InitDB(); err != nil {
-		fmt.Printf("failed to initialize database: %v\n", err)
+		fmt.Printf("Critical error: failed to initialize database: %v\n", err)
 		os.Exit(1)
 	}
+	fmt.Printf("Database connection established and migrations applied.\n")
 
 	NewServer := &Server{
 		port: port,
