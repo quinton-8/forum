@@ -36,6 +36,7 @@ type Service interface {
 	CreateSession(userID string, expiresAt time.Time) (string, error)
 	GetUserBySessionID(sessionID string) (*models.User, error)
 	DeleteSession(sessionID string) error
+	DeleteSessionsByUserID(userID string) error
 
 	// Post-related methods
 	CreatePost(userID string, title, content, imagePath string, categoryIDs []int) (int, error)

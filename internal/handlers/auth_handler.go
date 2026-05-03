@@ -72,7 +72,7 @@ func (h *AuthHandler) Login(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		// Delete any existing sessions for this user
-		h.db.Exec(`DELETE FROM sessions WHERE user_id = ?`, user.ID)
+		h.db.DeleteSessionsByUserID(user.ID)
 
 		expiresAt := time.Now().Add(24 * time.Hour)
 		sessionID, err := h.db.CreateSession(user.ID, expiresAt)

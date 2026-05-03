@@ -187,3 +187,8 @@ func (s *service) DeleteSession(sessionID string) error {
 	_, err := s.db.Exec(`DELETE FROM sessions WHERE id = ?`, sessionID)
 	return err
 }
+
+func (s *service) DeleteSessionsByUserID(userID string) error {
+	_, err := s.db.Exec(`DELETE FROM sessions WHERE user_id = ?`, userID)
+	return err
+}

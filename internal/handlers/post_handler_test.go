@@ -90,6 +90,7 @@ func (m *mockStore) CreateSession(userID string, expiresAt time.Time) (string, e
 }
 func (m *mockStore) GetUserBySessionID(sessionID string) (*models.User, error) { return nil, nil }
 func (m *mockStore) DeleteSession(sessionID string) error                     { return nil }
+func (m *mockStore) DeleteSessionsByUserID(userID string) error                { return nil }
 func (m *mockStore) UpdatePost(id int, title, content, imagePath string, categoryIDs []int) error {
 	return nil
 }

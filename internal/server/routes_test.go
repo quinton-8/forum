@@ -37,6 +37,7 @@ func (m *mockDB) CreateSession(userID string, expiresAt time.Time) (string, erro
 }
 func (m *mockDB) GetUserBySessionID(sessionID string) (*models.User, error) { return nil, nil }
 func (m *mockDB) DeleteSession(sessionID string) error                     { return nil }
+func (m *mockDB) DeleteSessionsByUserID(userID string) error                { return nil }
 func (m *mockDB) CreatePost(userID, title, content, imagePath string, categoryIDs []int) (int, error) {
 	return 0, nil
 }
