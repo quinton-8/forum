@@ -30,13 +30,19 @@ func (h *AuthHandler) Register(w http.ResponseWriter, r *http.Request) {
 		surname := r.FormValue("surname")
 
 		if email == "" || username == "" || password == "" || firstName == "" || surname == "" {
-			http.Error(w, "All fields are required", http.StatusBadRequest)
+			w.WriteHeader(http.StatusBadRequest)
+            h.Render(w, r, "register.page.tmpl", &TemplateData{
+                Error: "All fields are required.", // <-- Type your custom message here!
+            })
 			return
 		}
 
 		err := h.db.CreateUser(email, username, password, firstName, surname, "")
 		if err != nil {
-			http.Error(w, err.Error(), http.StatusConflict)
+			w.WriteHeader(http.StatusConflict)
+            h.Render(w, r, "register.page.tmpl", &TemplateData{
+                Error: err.Error(), // This passes "email already registered" to the UI
+            })
 			return
 		}
 
@@ -56,10 +62,14 @@ func (h *AuthHandler) Login(w http.ResponseWriter, r *http.Request) {
 		email := r.FormValue("email")
 		password := r.FormValue("password")
 
-		if email == "" || password == "" {
-			http.Error(w, "All fields are required", http.StatusBadRequest)
-			return
-		}
+        if email == "" || password == "" {
+
+             w.WriteHeader(http.StatusBadRequest)
+           h.Render(w, r, "login.page.tmpl", &TemplateData{
+               Error: "Please enter both your email and password.",
+           })
+           return
+        }
 
 		user, err := h.db.GetUserByEmail(email)
 		if err != nil {

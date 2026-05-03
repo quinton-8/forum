@@ -1594,3 +1594,18 @@ h2.app-name {
     cursor: pointer;
     box-shadow: 4px 4px 10px rgba(180, 150, 110, 0.2);
 }
+
+/* Error Message Styling */
+.error-message {
+    width: 100%;
+    background-color: #ffe6e6;
+    color: #d63031;
+    padding: 12px 15px;
+    border-radius: 6px;
+    border-left: 4px solid #d63031;
+    font-size: 13px;
+    font-weight: bold;
+    margin-bottom: 20px;
+    box-sizing: border-box;
+    box-shadow: 2px 2px 8px rgba(214, 48, 49, 0.1);
+}

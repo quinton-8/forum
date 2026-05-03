@@ -28,6 +28,7 @@ type TemplateData struct {
 	ModeratorRequests []models.ModeratorRequest
 	Reports           []models.Report
 	Form              interface{}
+	Error             string
 }
 func (h *Handler) Render(w http.ResponseWriter, r *http.Request, name string, data *TemplateData) {
 	if data == nil {
