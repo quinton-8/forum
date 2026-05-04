@@ -55,7 +55,7 @@ document.addEventListener("DOMContentLoaded", function () {
   var openFromEmpty = document.getElementById("openBioEditorFromEmpty");
   var editButton = document.getElementById("editBioButton");
   var removeButton = document.getElementById("removeBioButton");
-  var closeEditor = document.getElementById("closeBioEditor");
+  var closeBioEditor = document.getElementById("closeBioEditor");
   var cancelButton = document.getElementById("cancelBioEdit");
   var saveButton = document.getElementById("saveBioEdit");
   var editorSheet = document.getElementById("bioEditorSheet");
@@ -64,16 +64,7 @@ document.addEventListener("DOMContentLoaded", function () {
   var bioText = document.getElementById("profileBioText");
   var characterCount = document.getElementById("bioCharacterCount");
 
-  if (
-    !emptyState ||
-    !filledState ||
-    !openFromEmpty ||
-    !editorSheet ||
-    !editorBackdrop ||
-    !editorInput ||
-    !bioText ||
-    !characterCount
-  ) {
+  if (!editorSheet || !editorBackdrop || !editorInput || !characterCount) {
     return;
   }
 
@@ -82,13 +73,13 @@ document.addEventListener("DOMContentLoaded", function () {
   }
 
   function showEmptyState() {
-    emptyState.classList.remove("is-hidden");
-    filledState.classList.add("is-hidden");
+    if (emptyState) emptyState.classList.remove("is-hidden");
+    if (filledState) filledState.classList.add("is-hidden");
   }
 
   function showFilledState() {
-    emptyState.classList.add("is-hidden");
-    filledState.classList.remove("is-hidden");
+    if (emptyState) emptyState.classList.add("is-hidden");
+    if (filledState) filledState.classList.remove("is-hidden");
   }
 
   function openEditor() {
@@ -102,11 +93,15 @@ document.addEventListener("DOMContentLoaded", function () {
     editorBackdrop.classList.remove("is-open");
   }
 
-  openFromEmpty.addEventListener("click", openEditor);
+  if (openFromEmpty) {
+    openFromEmpty.addEventListener("click", openEditor);
+  }
 
   if (editButton) {
     editButton.addEventListener("click", function () {
-      editorInput.value = bioText.textContent.trim();
+      if (bioText) {
+        editorInput.value = bioText.textContent.trim();
+      }
       updateCount();
       openEditor();
     });
@@ -120,30 +115,20 @@ document.addEventListener("DOMContentLoaded", function () {
     });
   }
 
-  if (closeEditor) {
-    closeEditor.addEventListener("click", closeEditorPanel);
+  if (closeBioEditor) {
+    closeBioEditor.addEventListener("click", closeEditorPanel);
   }
 
   if (cancelButton) {
     cancelButton.addEventListener("click", closeEditorPanel);
   }
 
-  if (saveButton) {
-    saveButton.addEventListener("click", function () {
-      var nextBio = editorInput.value.trim();
+  // Form submits naturally to /profile/update
 
-      if (!nextBio) {
-        showEmptyState();
-      } else {
-        bioText.textContent = nextBio;
-        showFilledState();
-      }
-
-      closeEditorPanel();
-    });
+  if (editorBackdrop) {
+    editorBackdrop.addEventListener("click", closeEditorPanel);
   }
 
-  editorBackdrop.addEventListener("click", closeEditorPanel);
   editorInput.addEventListener("input", updateCount);
   updateCount();
 });

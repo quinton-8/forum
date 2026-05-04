@@ -165,14 +165,14 @@ func (s *service) CreateSession(userID string, expiresAt time.Time) (string, err
 
 func (s *service) GetUserBySessionID(sessionID string) (*models.User, error) {
 	query := `
-		SELECT u.id, u.first_name, u.surname, u.email, u.username, u.role, u.created_at
+		SELECT u.id, u.first_name, u.surname, u.email, u.username, u.bio, u.role, u.created_at
 		FROM sessions s
 		JOIN users u ON u.id = s.user_id
 		WHERE s.id = ? AND s.expires_at > CURRENT_TIMESTAMP
 	`
 	var u models.User
 	err := s.db.QueryRow(query, sessionID).Scan(
-		&u.ID, &u.FirstName, &u.Surname, &u.Email, &u.Username, &u.Role, &u.CreatedAt,
+		&u.ID, &u.FirstName, &u.Surname, &u.Email, &u.Username, &u.Bio, &u.Role, &u.CreatedAt,
 	)
 	if err == sql.ErrNoRows {
 		return nil, nil
