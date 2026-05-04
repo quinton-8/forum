@@ -25,6 +25,7 @@
                     <td>{{.Role}}</td>
                     <td>
                         <form action="/admin/update-role" method="POST" style="display:inline;">
+                            <input type="hidden" name="csrf_token" value="{{$.CSRFToken}}">
                             <input type="hidden" name="user_id" value="{{.ID}}">
                             <select name="role">
                                 <option value="user" {{if eq .Role "user"}}selected{{end}}>User</option>

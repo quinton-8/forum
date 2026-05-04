@@ -76,6 +76,7 @@
       <div class="bio-editor-backdrop" id="bioEditorBackdrop"></div>
 
       <form method="POST" action="/profile/update" class="bio-editor-sheet" id="bioEditorSheet" aria-label="Edit your profile" enctype="multipart/form-data">
+        <input type="hidden" name="csrf_token" value="{{.CSRFToken}}">
         <div class="bio-editor-header">
           <h2>Edit your profile</h2>
           <button type="button" class="bio-editor-close" id="closeBioEditor" aria-label="Close bio editor">

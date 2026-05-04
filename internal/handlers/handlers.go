@@ -29,7 +29,9 @@ type TemplateData struct {
 	Reports           []models.Report
 	Form              interface{}
 	Error             string
+	CSRFToken         string
 }
+
 func (h *Handler) Render(w http.ResponseWriter, r *http.Request, name string, data *TemplateData) {
 	if data == nil {
 		data = &TemplateData{}
@@ -40,6 +42,11 @@ func (h *Handler) Render(w http.ResponseWriter, r *http.Request, name string, da
 		if user, ok := r.Context().Value(models.UserContextKey).(*models.User); ok {
 			data.User = user
 		}
+	}
+
+	// Add CSRF token to data
+	if csrfToken, ok := r.Context().Value("csrf_token").(string); ok {
+		data.CSRFToken = csrfToken
 	}
 
 	files := []string{

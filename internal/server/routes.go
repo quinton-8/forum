@@ -72,8 +72,13 @@ func (s *Server) RegisterRoutes() http.Handler {
 
 	mux.HandleFunc("/health", s.healthHandler)
 
-	// Wrap the mux with CORS middleware
-	return s.corsMiddleware(mux)
+	// Wrap the mux with middlewares
+	handler := s.corsMiddleware(mux)
+	handler = handlers.SecurityHeadersMiddleware(handler)
+	handler = handlers.CSRFMiddleware(handler)
+	handler = handlers.RateLimitMiddleware(handler)
+
+	return handler
 }
 
 func (s *Server) corsMiddleware(next http.Handler) http.Handler {

@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"log"
 	"net/http"
+	"os"
 	"os/signal"
 	"syscall"
 	"time"
@@ -46,7 +47,18 @@ func main() {
 	// Run graceful shutdown in a separate goroutine
 	go gracefulShutdown(server, done)
 
-	err := server.ListenAndServe()
+	certFile := os.Getenv("CERT_FILE")
+	keyFile := os.Getenv("KEY_FILE")
+
+	var err error
+	if certFile != "" && keyFile != "" {
+		log.Printf("Starting HTTPS server on %s", server.Addr)
+		err = server.ListenAndServeTLS(certFile, keyFile)
+	} else {
+		log.Printf("Starting HTTP server on %s", server.Addr)
+		err = server.ListenAndServe()
+	}
+
 	if err != nil && err != http.ErrServerClosed {
 		panic(fmt.Sprintf("http server error: %s", err))
 	}
