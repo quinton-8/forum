@@ -182,7 +182,10 @@ func (h *OAuthHandler) GitHubCallback(w http.ResponseWriter, r *http.Request) {
 	var tokenResp struct {
 		AccessToken string `json:"access_token"`
 	}
-	json.NewDecoder(resp.Body).Decode(&tokenResp)
+	if err := json.NewDecoder(resp.Body).Decode(&tokenResp); err != nil {
+		http.Error(w, "Failed to decode token response", http.StatusInternalServerError)
+		return
+	}
 
 	// Get user info
 	req, _ = http.NewRequest("GET", config.UserURL, nil)
@@ -200,25 +203,36 @@ func (h *OAuthHandler) GitHubCallback(w http.ResponseWriter, r *http.Request) {
 		Name  string `json:"name"`
 		Email string `json:"email"`
 	}
-	json.NewDecoder(resp.Body).Decode(&userInfo)
+	if err := json.NewDecoder(resp.Body).Decode(&userInfo); err != nil {
+		http.Error(w, "Failed to decode user info", http.StatusInternalServerError)
+		return
+	}
 
 	// GitHub might return empty email if not public. Need to fetch emails specifically.
 	if userInfo.Email == "" {
 		req, _ = http.NewRequest("GET", "https://api.github.com/user/emails", nil)
 		req.Header.Set("Authorization", "token "+tokenResp.AccessToken)
-		resp, _ = http.DefaultClient.Do(req)
+		resp, err = http.DefaultClient.Do(req)
+		if err != nil {
+			http.Error(w, "Failed to get user emails", http.StatusInternalServerError)
+			return
+		}
+		defer resp.Body.Close()
+
 		var emails []struct {
 			Email   string `json:"email"`
 			Primary bool   `json:"primary"`
 		}
-		json.NewDecoder(resp.Body).Decode(&emails)
+		if err := json.NewDecoder(resp.Body).Decode(&emails); err != nil {
+			http.Error(w, "Failed to decode user emails", http.StatusInternalServerError)
+			return
+		}
 		for _, e := range emails {
 			if e.Primary {
 				userInfo.Email = e.Email
 				break
 			}
 		}
-		resp.Body.Close()
 	}
 
 	firstName := userInfo.Name
@@ -260,7 +274,11 @@ func (h *OAuthHandler) handleOAuthUser(w http.ResponseWriter, r *http.Request, e
 			http.Error(w, "Failed to create user", http.StatusInternalServerError)
 			return
 		}
-		user, _ = h.db.GetUserByOAuthID(provider, oauthID)
+		user, err = h.db.GetUserByOAuthID(provider, oauthID)
+		if err != nil || user == nil {
+			http.Error(w, "Failed to retrieve user after creation", http.StatusInternalServerError)
+			return
+		}
 	}
 
 	// Create session

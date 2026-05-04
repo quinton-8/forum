@@ -46,7 +46,11 @@ func (h *Handler) PostDetailHandler(w http.ResponseWriter, r *http.Request) {
 	}
 
 	post, err := h.db.GetPostByID(id)
-	if post == nil || err != nil {
+	if err != nil {
+		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
+		return
+	}
+	if post == nil {
 		http.NotFound(w, r)
 		return
 	}
@@ -131,7 +135,11 @@ func (h *Handler) UpdatePostHandler(w http.ResponseWriter, r *http.Request) {
 
 	id, _ := strconv.Atoi(r.FormValue("post_id"))
 	post, err := h.db.GetPostByID(id)
-	if err != nil || post == nil {
+	if err != nil {
+		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
+		return
+	}
+	if post == nil {
 		http.Error(w, "Post not found", http.StatusNotFound)
 		return
 	}
@@ -152,7 +160,11 @@ func (h *Handler) UpdatePostHandler(w http.ResponseWriter, r *http.Request) {
 
 	imagePath := post.ImagePath
 	newImagePath, err := h.saveUpload(r, "image", "posts")
-	if err == nil && newImagePath != "" {
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusBadRequest)
+		return
+	}
+	if newImagePath != "" {
 		imagePath = newImagePath
 	}
 
@@ -298,7 +310,11 @@ func (h *Handler) UpdateProfileHandler(w http.ResponseWriter, r *http.Request) {
 
 	avatar := user.Avatar
 	newAvatar, err := h.saveUpload(r, "avatar", "avatars")
-	if err == nil && newAvatar != "" {
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusBadRequest)
+		return
+	}
+	if newAvatar != "" {
 		avatar = newAvatar
 	}
 
@@ -325,7 +341,11 @@ func (h *Handler) DeletePostHandler(w http.ResponseWriter, r *http.Request) {
 
 	id, _ := strconv.Atoi(r.FormValue("post_id"))
 	post, err := h.db.GetPostByID(id)
-	if err != nil || post == nil {
+	if err != nil {
+		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
+		return
+	}
+	if post == nil {
 		http.Error(w, "Post not found", http.StatusNotFound)
 		return
 	}
@@ -358,7 +378,11 @@ func (h *Handler) DeleteCommentHandler(w http.ResponseWriter, r *http.Request) {
 
 	id, _ := strconv.Atoi(r.FormValue("comment_id"))
 	comment, err := h.db.GetCommentByID(id)
-	if err != nil || comment == nil {
+	if err != nil {
+		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
+		return
+	}
+	if comment == nil {
 		http.Error(w, "Comment not found", http.StatusNotFound)
 		return
 	}
@@ -391,7 +415,11 @@ func (h *Handler) UpdateCommentHandler(w http.ResponseWriter, r *http.Request) {
 
 	id, _ := strconv.Atoi(r.FormValue("comment_id"))
 	comment, err := h.db.GetCommentByID(id)
-	if err != nil || comment == nil {
+	if err != nil {
+		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
+		return
+	}
+	if comment == nil {
 		http.Error(w, "Comment not found", http.StatusNotFound)
 		return
 	}

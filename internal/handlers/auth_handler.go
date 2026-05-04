@@ -4,6 +4,7 @@ import (
 	"forum/internal/database"
 	"golang.org/x/crypto/bcrypt"
 	"net/http"
+	"strings"
 	"time"
 )
 
@@ -39,9 +40,13 @@ func (h *AuthHandler) Register(w http.ResponseWriter, r *http.Request) {
 
 		err := h.db.CreateUser(email, username, password, firstName, surname, "")
 		if err != nil {
-			w.WriteHeader(http.StatusConflict)
+			if strings.Contains(err.Error(), "already registered") || strings.Contains(err.Error(), "already taken") {
+				w.WriteHeader(http.StatusConflict)
+			} else {
+				w.WriteHeader(http.StatusInternalServerError)
+			}
             h.Render(w, r, "register.page.tmpl", &TemplateData{
-                Error: err.Error(), // This passes "email already registered" to the UI
+                Error: err.Error(),
             })
 			return
 		}
@@ -73,10 +78,14 @@ func (h *AuthHandler) Login(w http.ResponseWriter, r *http.Request) {
 
 		user, err := h.db.GetUserByEmail(email)
 		if err != nil {
-			w.WriteHeader(http.StatusUnauthorized)
-            h.Render(w, r, "login.page.tmpl", &TemplateData{
-                Error: "Invalid email or password.", 
-            })
+			if strings.Contains(err.Error(), "user not found") {
+				w.WriteHeader(http.StatusUnauthorized)
+				h.Render(w, r, "login.page.tmpl", &TemplateData{
+					Error: "Invalid email or password.", 
+				})
+			} else {
+				http.Error(w, "Internal server error", http.StatusInternalServerError)
+			}
 			return
 		}
 
