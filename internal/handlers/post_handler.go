@@ -84,7 +84,12 @@ func (h *Handler) CreatePostHandler(w http.ResponseWriter, r *http.Request) {
 	categoryIDsStr := r.Form["categories"]
 
 	if title == "" || content == "" || len(categoryIDsStr) == 0 {
-		http.Error(w, "Title, content, and at least one category are required", http.StatusBadRequest)
+		w.WriteHeader(http.StatusBadRequest)
+		categories, _ := h.db.GetAllCategories()
+		h.Render(w, r, "create_post.page.tmpl", &TemplateData{
+			Categories: categories,
+			Error:      "Title, content, and at least one category are required.",
+		})
 		return
 	}
 
