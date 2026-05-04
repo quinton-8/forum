@@ -64,7 +64,8 @@ func (s *service) GetUserByID(id string) (*models.User, error) {
 	var user models.User
 	var googleID, githubID sql.NullString
 	err := s.db.QueryRow(
-		`SELECT id, first_name, surname, middle_name, email, username, bio, avatar, google_id, github_id, role, created_at FROM users WHERE id = ?`, id,
+		`SELECT id, first_name, surname, middle_name, email, username, COALESCE(bio, ''), COALESCE(avatar, ''), google_id, github_id, role, created_at FROM users WHERE id = ?`,
+		id,
 	).Scan(&user.ID, &user.FirstName, &user.Surname, &user.MiddleName, &user.Email, &user.Username, &user.Bio, &user.Avatar, &googleID, &githubID, &user.Role, &user.CreatedAt)
 
 	if err == sql.ErrNoRows {
@@ -165,7 +166,7 @@ func (s *service) CreateSession(userID string, expiresAt time.Time) (string, err
 
 func (s *service) GetUserBySessionID(sessionID string) (*models.User, error) {
 	query := `
-		SELECT u.id, u.first_name, u.surname, u.email, u.username, u.bio, u.role, u.created_at
+		SELECT u.id, u.first_name, u.surname, u.email, u.username, COALESCE(u.bio, ''), u.role, u.created_at
 		FROM sessions s
 		JOIN users u ON u.id = s.user_id
 		WHERE s.id = ? AND s.expires_at > CURRENT_TIMESTAMP
