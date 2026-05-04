@@ -10,19 +10,19 @@
 <body>
     <header>
         <nav>
-            <a href="/">Home</a>
+            <a href="/" class="nav-button">Home</a>
             {{if .User}}
-                <a href="/profile">Profile ({{.User.Username}})</a>
+                <a href="/profile" class="nav-button">Profile ({{.User.Username}})</a>
                 {{if eq .User.Role "admin"}}
-                    <a href="/admin">Admin</a>
+                    <a href="/admin" class="nav-button">Admin</a>
                 {{end}}
-                <a href="/posts/create">New Post</a>
+                <a href="/posts/create" class="nav-button">New Post</a>
                 <form action="/logout" method="POST" style="display:inline;">
-                    <button type="submit">Logout</button>
+                    <button type="submit" class="nav-button">Logout</button>
                 </form>
             {{else}}
-                <a href="/login">Login</a>
-                <a href="/register">Register</a>
+                <a href="/login" class="nav-button">Login</a>
+                <a href="/register" class="nav-button">Register</a>
             {{end}}
         </nav>
     </header>
