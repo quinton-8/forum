@@ -21,6 +21,7 @@ A web-based discussion forum application built with Go (Golang) and SQLite. This
 * [Go](https://go.dev/doc/install) (Version 1.24.3 or higher recommended)
 * [Make](https://www.gnu.org/software/make/) (For using the provided Makefile)
 * [Air](https://github.com/air-verse/air) (Optional, for live reloading during development)
+* [Docker](https://docs.docker.com/get-docker/) (Optional, for containerized deployment)
 
 ## Getting Started
 
