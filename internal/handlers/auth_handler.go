@@ -73,12 +73,18 @@ func (h *AuthHandler) Login(w http.ResponseWriter, r *http.Request) {
 
 		user, err := h.db.GetUserByEmail(email)
 		if err != nil {
-			http.Error(w, "Invalid email or password", http.StatusUnauthorized)
+			w.WriteHeader(http.StatusUnauthorized)
+            h.Render(w, r, "login.page.tmpl", &TemplateData{
+                Error: "Invalid email or password.", 
+            })
 			return
 		}
 
 		if err := bcrypt.CompareHashAndPassword([]byte(user.Password), []byte(password)); err != nil {
-			http.Error(w, "Invalid email or password", http.StatusUnauthorized)
+			w.WriteHeader(http.StatusUnauthorized)
+            h.Render(w, r, "login.page.tmpl", &TemplateData{
+                Error: "Invalid email or password.", 
+            })
 			return
 		}
 		// Delete any existing sessions for this user
