@@ -56,56 +56,40 @@ func (m *mockStore) GetAllCategories() ([]models.Category, error) {
 }
 
 // Satisfy missing methods
+func (m *mockStore) Health() map[string]string { return nil }
+func (m *mockStore) Close() error              { return nil }
+func (m *mockStore) InitDB() error             { return nil }
+func (m *mockStore) GetDB() *sql.DB            { return nil }
+func (m *mockStore) Exec(query string, args ...any) (sql.Result, error) { return nil, nil } // <-- Added this!
+
 func (m *mockStore) GetPostsByUserID(userID string) ([]models.Post, error)     { return nil, nil }
 func (m *mockStore) GetPostsByCategory(categoryID int) ([]models.Post, error) { return nil, nil }
-func (m *mockStore) GetLikedPostsByUserID(userID string) ([]models.Post, error) {
-	return nil, nil
-}
+func (m *mockStore) GetLikedPostsByUserID(userID string) ([]models.Post, error) { return nil, nil }
 func (m *mockStore) CreateComment(postID int, userID string, content string) error { return nil }
 func (m *mockStore) GetCommentsByPostID(postID int) ([]models.Comment, error)      { return nil, nil }
 func (m *mockStore) GetCommentByID(id int) (*models.Comment, error)                { return nil, nil }
 func (m *mockStore) UpdateComment(id int, content string) error                    { return nil }
 func (m *mockStore) DeleteComment(id int) error                                    { return nil }
-func (m *mockStore) ToggleCommentReaction(commentID int, userID string, reactionType string) error {
-	return nil
-}
-func (m *mockStore) Health() map[string]string { return nil }
-func (m *mockStore) Close() error              { return nil }
-func (m *mockStore) InitDB() error             { return nil }
-func (m *mockStore) GetDB() *sql.DB            { return nil }
-func (m *mockStore) CreateUser(email, username, password, firstName, surname, middleName string) error {
-	return nil
-}
+func (m *mockStore) ToggleCommentReaction(commentID int, userID string, reactionType string) error { return nil }
+func (m *mockStore) CreateUser(email, username, password, firstName, surname, middleName string) error { return nil }
 func (m *mockStore) GetUserByEmail(email string) (*models.User, error) { return nil, nil }
 func (m *mockStore) GetUserByID(id string) (*models.User, error)      { return nil, nil }
 func (m *mockStore) GetUserByOAuthID(provider, oauthID string) (*models.User, error) { return nil, nil }
-func (m *mockStore) CreateOAuthUser(email, username, firstName, surname, provider, oauthID string) error {
-	return nil
-}
+func (m *mockStore) CreateOAuthUser(email, username, firstName, surname, provider, oauthID string) error { return nil }
 func (m *mockStore) UpdateUserProfile(userID, bio, avatar string) error { return nil }
 func (m *mockStore) UpdateUserRole(userID, role string) error         { return nil }
 func (m *mockStore) GetAllUsers() ([]models.User, error)              { return nil, nil }
-func (m *mockStore) CreateSession(userID string, expiresAt time.Time) (string, error) {
-	return "", nil
-}
+func (m *mockStore) CreateSession(userID string, expiresAt time.Time) (string, error) { return "", nil }
 func (m *mockStore) GetUserBySessionID(sessionID string) (*models.User, error) { return nil, nil }
 func (m *mockStore) DeleteSession(sessionID string) error                     { return nil }
-func (m *mockStore) UpdatePost(id int, title, content, imagePath string, categoryIDs []int) error {
-	return nil
-}
+func (m *mockStore) UpdatePost(id int, title, content, imagePath string, categoryIDs []int) error { return nil }
 func (m *mockStore) DeletePost(id int) error                                      { return nil }
 func (m *mockStore) CreateModeratorRequest(userID string) error                  { return nil }
-func (m *mockStore) GetPendingModeratorRequests() ([]models.ModeratorRequest, error) {
-	return nil, nil
-}
+func (m *mockStore) GetPendingModeratorRequests() ([]models.ModeratorRequest, error) { return nil, nil }
 func (m *mockStore) UpdateModeratorRequestStatus(requestID int, status string) error { return nil }
-func (m *mockStore) CreateReport(reporterID string, postID, commentID *int, reason string) error {
-	return nil
-}
+func (m *mockStore) CreateReport(reporterID string, postID, commentID *int, reason string) error { return nil }
 func (m *mockStore) GetPendingReports() ([]models.Report, error) { return nil, nil }
-func (m *mockStore) UpdateReportStatus(reportID int, status string) error {
-	return nil
-}
+func (m *mockStore) UpdateReportStatus(reportID int, status string) error { return nil }
 
 func setupTemplates(t *testing.T) {
 	wd, _ := os.Getwd()
@@ -119,7 +103,7 @@ func setupTemplates(t *testing.T) {
 		}
 		parent := filepath.Dir(wd)
 		if parent == wd {
-			t.Fatal("could not find ui/templates")
+			t.Fatal("could not find ui/templates directory from " + wd)
 		}
 		wd = parent
 	}
@@ -136,9 +120,11 @@ func TestHomeHandler(t *testing.T) {
 		},
 	}
 	h := NewHandler(mock)
+
 	req := httptest.NewRequest("GET", "/", nil)
 	rr := httptest.NewRecorder()
 	h.HomeHandler(rr, req)
+
 	if rr.Code != http.StatusOK {
 		t.Errorf("expected 200, got %d", rr.Code)
 	}
@@ -155,10 +141,12 @@ func TestPostDetailHandler(t *testing.T) {
 		},
 	}
 	h := NewHandler(mock)
+
 	t.Run("Success", func(t *testing.T) {
 		req := httptest.NewRequest("GET", "/posts/1", nil)
 		rr := httptest.NewRecorder()
 		h.PostDetailHandler(rr, req)
+
 		if rr.Code != http.StatusOK {
 			t.Errorf("expected 200, got %d", rr.Code)
 		}
@@ -185,8 +173,10 @@ func TestCreatePostHandler(t *testing.T) {
 	req.Header.Set("Content-Type", writer.FormDataContentType())
 	ctx := context.WithValue(req.Context(), models.UserContextKey, &models.User{ID: "u1"})
 	req = req.WithContext(ctx)
+
 	rr := httptest.NewRecorder()
 	h.CreatePostHandler(rr, req)
+
 	if rr.Code != http.StatusSeeOther {
 		t.Errorf("expected 303, got %d", rr.Code)
 	}
