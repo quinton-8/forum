@@ -43,6 +43,7 @@
                     </div>
                     <div class="feed-card-footer">
                         <form action="/reactions/post" method="POST" style="display:inline;">
+                            <input type="hidden" name="csrf_token" value="{{$.CSRFToken}}">
                             <input type="hidden" name="post_id" value="{{.ID}}">
                             <input type="hidden" name="type" value="like">
                             <button type="submit" class="reaction-btn like-btn">
@@ -50,6 +51,7 @@
                             </button>
                         </form>
                         <form action="/reactions/post" method="POST" style="display:inline;">
+                            <input type="hidden" name="csrf_token" value="{{$.CSRFToken}}">
                             <input type="hidden" name="post_id" value="{{.ID}}">
                             <input type="hidden" name="type" value="dislike">
                             <button type="submit" class="reaction-btn dislike-btn">

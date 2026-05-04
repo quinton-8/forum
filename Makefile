@@ -40,4 +40,32 @@ watch:
             fi; \
         fi
 
-.PHONY: all build run test clean watch
+# Docker build
+docker-build:
+	@echo "Building Docker image..."
+	@docker build -t forum:latest .
+	@echo "Docker image built successfully!"
+
+# Docker run
+docker-run:
+	@echo "Running Docker container..."
+	@docker run -p 8080:8080 --name forum-container forum:latest
+
+# Docker up (build and run)
+docker-up: docker-build docker-run
+	@echo "Forum is running on http://localhost:8080"
+
+# Docker stop
+docker-stop:
+	@echo "Stopping Docker container..."
+	@docker stop forum-container
+	@docker rm forum-container
+	@echo "Container stopped and removed!"
+
+# Docker clean (remove image)
+docker-clean:
+	@echo "Removing Docker image..."
+	@docker rmi forum:latest
+	@echo "Docker image removed!"
+
+.PHONY: all build run test clean watch docker-build docker-run docker-up docker-stop docker-clean

@@ -8,6 +8,7 @@
     <h2 class="app-name">forum</h2>
 
 <form class="auth-card" action="/login" method="POST">
+    <input type="hidden" name="csrf_token" value="{{.CSRFToken}}">
     {{if .Error}}
         <div class="error-message">
             ⚠️ {{.Error}}

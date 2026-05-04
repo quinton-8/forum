@@ -18,6 +18,7 @@
                 {{end}}
                 <a href="/posts/create" class="nav-button">New Post</a>
                 <form action="/logout" method="POST" style="display:inline;">
+                    <input type="hidden" name="csrf_token" value="{{.CSRFToken}}">
                     <button type="submit" class="nav-button">Logout</button>
                 </form>
             {{else}}

@@ -34,6 +34,7 @@
 
           <footer class="feed-post-footer">
             <form action="/reactions/post" method="POST" style="display:inline;">
+                <input type="hidden" name="csrf_token" value="{{.CSRFToken}}">
                 <input type="hidden" name="post_id" value="{{.Post.ID}}">
                 <input type="hidden" name="type" value="like">
                 <button type="submit" class="reaction-stat" style="border:none; background:none; cursor:pointer;">
@@ -42,6 +43,7 @@
             </form>
 
             <form action="/reactions/post" method="POST" style="display:inline;">
+                <input type="hidden" name="csrf_token" value="{{.CSRFToken}}">
                 <input type="hidden" name="post_id" value="{{.Post.ID}}">
                 <input type="hidden" name="type" value="dislike">
                 <button type="submit" class="reaction-stat" style="border:none; background:none; cursor:pointer;">
@@ -78,11 +80,13 @@
               <div class="comment-item-actions">
                 <div class="comment-links">
                   <form method="POST" action="/reactions/comment" style="display:inline;">
+                    <input type="hidden" name="csrf_token" value="{{$.CSRFToken}}">
                     <input type="hidden" name="comment_id" value="{{.ID}}">
                     <input type="hidden" name="type" value="like">
                     <button type="submit" style="border:none; background:none; color:blue; cursor:pointer;">Like ({{.Likes}})</button>
                   </form>
                   <form method="POST" action="/reactions/comment" style="display:inline;">
+                    <input type="hidden" name="csrf_token" value="{{$.CSRFToken}}">
                     <input type="hidden" name="comment_id" value="{{.ID}}">
                     <input type="hidden" name="type" value="dislike">
                     <button type="submit" style="border:none; background:none; color:red; cursor:pointer;">Dislike ({{.Dislikes}})</button>
@@ -100,6 +104,7 @@
         <button class="fab-comment-toggle" id="openCommentBox" aria-label="Add comment">+</button>
 
         <form method="POST" action="/comments/create" class="comment-composer-sheet" id="commentComposer">
+          <input type="hidden" name="csrf_token" value="{{.CSRFToken}}">
           <div class="composer-sheet-header">
             <h2>Add a Comment</h2>
             <button type="button" class="composer-close" id="closeCommentBox" aria-label="Close comment box">

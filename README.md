@@ -92,6 +92,42 @@ The project includes a `Makefile` to simplify common tasks.
     make clean
     ```
 
+### Docker Deployment
+
+The project includes Docker support for containerized deployment.
+
+* **Build the Docker image:**
+    ```bash
+    make docker-build
+    ```
+    This creates a Docker image named `forum:latest` using the provided Dockerfile.
+
+* **Run the Docker container:**
+    ```bash
+    make docker-run
+    ```
+    This starts a Docker container from the `forum:latest` image, mapping port 8080.
+
+* **Build and run (one command):**
+    ```bash
+    make docker-up
+    ```
+    This builds the Docker image and immediately runs a container.
+
+* **Stop the Docker container:**
+    ```bash
+    make docker-stop
+    ```
+    This stops and removes the running container.
+
+* **Remove the Docker image:**
+    ```bash
+    make docker-clean
+    ```
+    This removes the `forum:latest` image from your system.
+
+**Note:** Docker must be installed and running on your system to use these commands. The container will be accessible at `http://localhost:8080`.
+
 ## Project Structure
 
 * `cmd/forum/`: Contains the application entry point (`main.go`).

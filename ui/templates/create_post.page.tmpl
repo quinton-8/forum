@@ -14,6 +14,7 @@
         </header>
 
        <form class="create-post-form-card" action="/posts/create" method="POST" enctype="multipart/form-data">
+          <input type="hidden" name="csrf_token" value="{{.CSRFToken}}">
           <div class="create-post-main">
             <section class="create-post-editor">
               <label class="create-post-label" for="postTitle">Post title</label>
